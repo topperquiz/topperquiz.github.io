@@ -293,6 +293,11 @@
   .lb-note{color:var(--muted);line-height:1.55;font-size:.93rem}
 
   /* ---------- reviews & visitor questions ---------- */
+  /* ONE Student Reviews section: post-review form on top, posted
+     reviews below it in the same box, split by a simple divider */
+  .reviews-divider{border-top:2px dashed var(--line);margin-top:26px;padding-top:18px}
+  .reviews-list-title{margin:0;font-size:1.05rem;color:var(--navy)}
+  .reviews-divider .lb-note{margin-top:10px}
   .reviews-summary{
     margin-top:14px;border:2px solid var(--amber);background:var(--amber-soft);
     border-radius:10px;padding:12px 14px;font-weight:700;color:var(--navy);text-align:center;
@@ -300,14 +305,54 @@
   .reviews-summary .sum-stars{color:var(--amber);letter-spacing:.12em}
   .review-list{display:grid;gap:10px;margin-top:14px}
   .visitor-review{
-    border:2px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;
-    animation:riseIn .45s ease both;
+    border:2px solid var(--line);border-radius:12px;padding:16px;background:#fff;
+    box-shadow:var(--shadow-sm);animation:riseIn .45s ease both;
   }
   .visitor-review .vr-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .vr-avatar{
+    flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    background:var(--navy);color:#fff;font-weight:800;font-size:1rem;
+  }
   .vr-name{font-weight:800;color:var(--navy);overflow-wrap:anywhere}
   .vr-stars{color:var(--amber);letter-spacing:.1em;font-size:1.02rem;white-space:nowrap}
-  .vr-date{margin-left:auto;color:var(--muted);font-size:.8rem;font-weight:600;white-space:nowrap}
-  .vr-text{margin-top:8px;color:var(--ink);line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+  .vr-sent{
+    margin-left:auto;color:var(--teal-dark);background:var(--teal-soft);
+    border:1.5px solid var(--teal);border-radius:999px;padding:3px 10px;
+    font-size:.78rem;font-weight:700;white-space:nowrap;
+  }
+  .vr-text{margin-top:10px;color:var(--ink);line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+  /* replies nested under their review */
+  .vr-actions{margin-top:12px}
+  .reply-toggle{
+    position:relative;overflow:hidden;border:2px solid var(--teal);background:#fff;color:var(--teal-dark);
+    font-weight:700;border-radius:8px;padding:8px 14px;min-height:40px;font-size:.9rem;
+    transition:background .2s ease,transform .15s ease;
+  }
+  .reply-toggle:hover{background:var(--teal-soft)}
+  .reply-toggle:active{transform:scale(.97)}
+  .reply-list{display:grid;gap:8px;margin:12px 0 0 14px;padding-left:14px;border-left:3px solid var(--teal-soft)}
+  .reply-list:empty{display:none}
+  .reply-item{
+    border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#f7fafc;
+    animation:riseIn .4s ease both;
+  }
+  .reply-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .reply-avatar{
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+    background:var(--teal);color:#fff;font-weight:800;font-size:.8rem;
+  }
+  .reply-name{font-weight:800;color:var(--navy);font-size:.92rem;overflow-wrap:anywhere}
+  .reply-sent{margin-left:auto;color:var(--muted);font-size:.76rem;font-weight:700;white-space:nowrap}
+  .reply-text{margin-top:6px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap;font-size:.95rem}
+  .reply-form{
+    margin:12px 0 0 14px;padding:14px;border:2px dashed var(--teal);border-radius:10px;background:#f4fbfb;
+    animation:riseIn .35s ease both;
+  }
+  .reply-form label.field{margin-top:0}
+  .reply-form label.field + input,.reply-form textarea{margin-top:6px}
+  .reply-form .btn.small{margin-top:12px}
+  .reply-form-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .reply-form-actions .btn{flex:1 1 140px}
   .star-row{display:flex;align-items:center;gap:4px;margin-top:8px;flex-wrap:wrap}
   .star-btn{
     position:relative;overflow:hidden;width:48px;height:48px;border:2px solid var(--line);
@@ -327,27 +372,74 @@
   .form-note.err{border-color:var(--red);background:var(--red-soft);color:#8f2b2b}
   .ask-title{margin:26px 0 4px;font-size:1.08rem;color:var(--navy)}
 
-  .faq-list{display:grid;gap:10px;margin-top:16px}
+  /* Common questions: alternating sides, chat-style.
+     Odd rows  — question in a rectangular box on the RIGHT, plain answer on the LEFT.
+     Even rows — question in a rectangular box on the LEFT, plain answer on the RIGHT. */
+  .faq-list{display:grid;gap:4px;margin-top:18px}
   .faq-item{
-    border:2px solid var(--line);border-radius:10px;background:#fbfdff;overflow:hidden;
-    transition:border-color .25s ease,background .25s ease;
+    display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;align-items:start;
+    padding:14px 0 22px;border-bottom:1px dashed var(--line);
   }
-  .faq-item.open{border-color:var(--teal);background:#fff}
+  .faq-item:last-child{border-bottom:0;padding-bottom:4px}
+  .faq-item:nth-child(1){--faq-delay:.02s}
+  .faq-item:nth-child(2){--faq-delay:.08s}
+  .faq-item:nth-child(3){--faq-delay:.14s}
+  .faq-item:nth-child(4){--faq-delay:.20s}
+  .faq-item:nth-child(5){--faq-delay:.26s}
+  .faq-item:nth-child(6){--faq-delay:.32s}
+  .faq-item:nth-child(7){--faq-delay:.38s}
+  /* the question: a rectangular (squared-corner) box */
   .faq-q{
-    position:relative;overflow:hidden;width:100%;text-align:left;border:0;background:transparent;
-    display:flex;align-items:center;gap:12px;padding:16px;min-height:56px;
+    position:relative;overflow:hidden;width:100%;min-height:64px;
+    display:flex;align-items:center;gap:12px;padding:16px;
+    border:2px solid var(--teal);border-radius:6px;background:var(--teal-soft);
+    box-shadow:var(--shadow-sm);
     font-weight:700;color:var(--navy);line-height:1.45;
+    transition:transform .2s ease,box-shadow .25s ease,background .25s ease;
+    animation:faqFromRight .55s cubic-bezier(.22,.9,.3,1) both;animation-delay:var(--faq-delay,0s);
   }
+  .faq-q:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .faq-q:active{transform:scale(.985)}
   .faq-q .faq-icon{
-    flex:0 0 auto;margin-left:auto;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;
-    background:var(--teal-soft);border:2px solid var(--teal);color:var(--teal-dark);
+    flex:0 0 auto;width:30px;height:30px;border-radius:6px;display:grid;place-items:center;
+    background:#fff;border:2px solid var(--teal);color:var(--teal-dark);
     font-weight:800;font-size:1.05rem;transition:transform .35s ease,background .25s ease,color .25s ease;
   }
   .faq-item.open .faq-icon{transform:rotate(45deg);background:var(--teal);color:#fff}
-  .faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.22,.9,.3,1)}
+  /* the answer: plain text, no box, no border, no background */
+  .faq-a{
+    display:grid;grid-template-rows:0fr;
+    transition:grid-template-rows .45s cubic-bezier(.22,.9,.3,1);
+    animation:faqFromLeft .55s cubic-bezier(.22,.9,.3,1) both;animation-delay:var(--faq-delay,0s);
+  }
   .faq-item.open .faq-a{grid-template-rows:1fr}
   .faq-a-inner{overflow:hidden;min-height:0}
-  .faq-a p{padding:0 16px 16px;color:var(--muted);line-height:1.65}
+  .faq-a p{padding:8px 2px 0;color:var(--muted);line-height:1.65}
+  .faq-a p::before{content:"Answer: ";font-weight:800;color:var(--navy)}
+  @keyframes faqFromRight{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes faqFromLeft{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:translateX(0)}}
+  /* odd rows (1st, 3rd, 5th, 7th): question box RIGHT, plain answer LEFT */
+  .faq-item:nth-child(odd) .faq-q{grid-column:2;grid-row:1;flex-direction:row-reverse;text-align:right}
+  .faq-item:nth-child(odd) .faq-a{grid-column:1;grid-row:1;text-align:left}
+  /* even rows (2nd, 4th, 6th): question box LEFT, plain answer RIGHT */
+  .faq-item:nth-child(even) .faq-q{
+    grid-column:1;grid-row:1;text-align:left;
+    border-color:var(--amber);background:var(--amber-soft);
+    animation-name:faqFromLeft;
+  }
+  .faq-item:nth-child(even) .faq-q .faq-icon{border-color:var(--amber);color:#9a6500}
+  .faq-item:nth-child(even).open .faq-icon{background:var(--amber);color:#3a2700}
+  .faq-item:nth-child(even) .faq-a{grid-column:2;grid-row:1;text-align:right;animation-name:faqFromRight}
+  /* phones: stack question above its answer, still pushed to alternating sides */
+  @media (max-width:640px){
+    .faq-item{grid-template-columns:1fr;gap:8px;padding:12px 0 20px}
+    .faq-item:nth-child(n) .faq-q,.faq-item:nth-child(n) .faq-a{grid-column:1;grid-row:auto;width:auto}
+    .faq-item:nth-child(odd) .faq-q{margin-left:15%}
+    .faq-item:nth-child(odd) .faq-a{margin-right:15%}
+    .faq-item:nth-child(even) .faq-q{margin-right:15%}
+    .faq-item:nth-child(even) .faq-a{margin-left:15%}
+    .faq-a p{padding-top:4px}
+  }
 
   .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
   .actions .btn{flex:1 1 200px}
@@ -428,13 +520,10 @@
       <p class="lb-note" id="homeLeaderboardNote"></p>
     </div>
 
-    <!-- ================= REVIEWS ================= -->
+    <!-- ===== STUDENT REVIEWS: one section — form on top, reviews below ===== -->
     <div class="box highlight" id="reviewsBox">
       <h2>⭐ Student Reviews</h2>
-      <p>Tried the quiz? Tell other students how it went — your review will appear here for everyone.</p>
-      <div class="reviews-summary hidden" id="reviewsSummary"></div>
-      <div class="review-list" id="reviewsList"></div>
-      <p class="lb-note" id="reviewsNote">Loading reviews…</p>
+      <p>Tried the quiz? Post your review below — it will appear under <b>Reviews from students</b> in this same section, where anyone can also reply to it.</p>
 
       <label class="field" for="reviewName">Your name</label>
       <input type="text" id="reviewName" placeholder="e.g. Fatima" autocomplete="name" maxlength="40" />
@@ -454,6 +543,13 @@
       <span class="char-count" id="reviewCharCount">0 / 280</span>
       <button class="btn amber wide" id="submitReviewBtn" type="button">Post my review ⭐</button>
       <p class="form-note hidden" id="reviewStatus" aria-live="polite"></p>
+
+      <div class="reviews-divider">
+        <h3 class="reviews-list-title">Reviews from students</h3>
+        <div class="reviews-summary hidden" id="reviewsSummary"></div>
+        <div class="review-list" id="reviewsList"></div>
+        <p class="lb-note" id="reviewsNote">Loading reviews…</p>
+      </div>
     </div>
 
     <!-- ================= VISITOR QUESTIONS ================= -->
@@ -470,10 +566,10 @@
       <p class="form-note hidden" id="questionStatus" aria-live="polite"></p>
 
       <h3 class="ask-title">Common questions</h3>
-      <p>Answers to what students ask most — tap a question to open it.</p>
+      <p>Answers to what students ask most — tap a question to hide or show its answer.</p>
       <div class="faq-list" id="faqList">
-        <div class="faq-item">
-          <button class="faq-q" type="button" aria-expanded="false">
+        <div class="faq-item open">
+          <button class="faq-q" type="button" aria-expanded="true">
             <span>Do I need to log in or make an account?</span>
             <span class="faq-icon" aria-hidden="true">+</span>
           </button>
@@ -482,8 +578,8 @@
           </div></div>
         </div>
 
-        <div class="faq-item">
-          <button class="faq-q" type="button" aria-expanded="false">
+        <div class="faq-item open">
+          <button class="faq-q" type="button" aria-expanded="true">
             <span>What does “single attempt” mean?</span>
             <span class="faq-icon" aria-hidden="true">+</span>
           </button>
@@ -492,8 +588,8 @@
           </div></div>
         </div>
 
-        <div class="faq-item">
-          <button class="faq-q" type="button" aria-expanded="false">
+        <div class="faq-item open">
+          <button class="faq-q" type="button" aria-expanded="true">
             <span>How much time do I get for each MCQ?</span>
             <span class="faq-icon" aria-hidden="true">+</span>
           </button>
@@ -502,8 +598,8 @@
           </div></div>
         </div>
 
-        <div class="faq-item">
-          <button class="faq-q" type="button" aria-expanded="false">
+        <div class="faq-item open">
+          <button class="faq-q" type="button" aria-expanded="true">
             <span>Are the questions shuffled?</span>
             <span class="faq-icon" aria-hidden="true">+</span>
           </button>
@@ -512,8 +608,8 @@
           </div></div>
         </div>
 
-        <div class="faq-item">
-          <button class="faq-q" type="button" aria-expanded="false">
+        <div class="faq-item open">
+          <button class="faq-q" type="button" aria-expanded="true">
             <span>Which subjects are in the quiz?</span>
             <span class="faq-icon" aria-hidden="true">+</span>
           </button>
@@ -522,8 +618,8 @@
           </div></div>
         </div>
 
-        <div class="faq-item">
-          <button class="faq-q" type="button" aria-expanded="false">
+        <div class="faq-item open">
+          <button class="faq-q" type="button" aria-expanded="true">
             <span>How do the score and leaderboard work?</span>
             <span class="faq-icon" aria-hidden="true">+</span>
           </button>
@@ -532,8 +628,8 @@
           </div></div>
         </div>
 
-        <div class="faq-item">
-          <button class="faq-q" type="button" aria-expanded="false">
+        <div class="faq-item open">
+          <button class="faq-q" type="button" aria-expanded="true">
             <span>Can I check my marked MCQs after finishing?</span>
             <span class="faq-icon" aria-hidden="true">+</span>
           </button>
@@ -635,6 +731,14 @@
            ".indexOn": ["timestamp"],
            "$entry": {
              ".write": "!data.exists() && newData.hasChildren(['name','rating','text','timestamp']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 40 && newData.child('rating').isNumber() && newData.child('rating').val() >= 1 && newData.child('rating').val() <= 5 && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 280 && newData.child('timestamp').isNumber()"
+           }
+         },
+         "reviewReplies": {
+           "$reviewId": {
+             ".read": true,
+             "$reply": {
+               ".write": "!data.exists() && root.child('reviews').child($reviewId).exists() && newData.hasChildren(['name','text','timestamp']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 40 && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 200 && newData.child('timestamp').isNumber()"
+             }
            }
          },
          "questions": {
@@ -905,13 +1009,13 @@ if(state){
 
 /* ================= ripple where the click happens ================= */
 document.addEventListener("pointerdown", function(e){
-  var el = e.target.closest ? e.target.closest(".btn, .option, .star-btn, .faq-q") : null;
+  var el = e.target.closest ? e.target.closest(".btn, .option, .star-btn, .faq-q, .reply-toggle") : null;
   if(!el || el.classList.contains("locked")) return;
   var rect = el.getBoundingClientRect();
   var size = Math.max(rect.width, rect.height) * 2.2;
   var r = document.createElement("span");
   r.className = "ripple" + (el.classList.contains("ghost") || el.classList.contains("option") ||
-    el.classList.contains("star-btn") || el.classList.contains("faq-q") ? " dark" : "");
+    el.classList.contains("star-btn") || el.classList.contains("faq-q") || el.classList.contains("reply-toggle") ? " dark" : "");
   r.style.width = r.style.height = size + "px";
   r.style.left = (e.clientX - rect.left) + "px";
   r.style.top  = (e.clientY - rect.top) + "px";
@@ -1442,6 +1546,65 @@ function paintStars(upTo){
   $("ratingLabel").textContent = RATING_WORDS[upTo] || RATING_WORDS[0];
 }
 
+/* "sent 5 minutes ago" from a stored timestamp */
+function sentAgo(ts){
+  var t = Number(ts);
+  if(!isFinite(t) || t <= 0) return "";
+  var diff = Math.max(0, Date.now() - t);
+  var mins = Math.floor(diff / 60000);
+  if(mins < 1) return "sent just now";
+  if(mins < 60) return "sent " + mins + (mins === 1 ? " minute ago" : " minutes ago");
+  var hours = Math.floor(mins / 60);
+  if(hours < 24) return "sent " + hours + (hours === 1 ? " hour ago" : " hours ago");
+  var days = Math.floor(hours / 24);
+  if(days < 30) return "sent " + days + (days === 1 ? " day ago" : " days ago");
+  var months = Math.floor(days / 30);
+  if(months < 12) return "sent " + months + (months === 1 ? " month ago" : " months ago");
+  var years = Math.floor(months / 12);
+  return "sent " + years + (years === 1 ? " year ago" : " years ago");
+}
+function sentEl(className, ts){
+  var el = document.createElement("span");
+  el.className = className;
+  var t = Number(ts);
+  if(isFinite(t) && t > 0){
+    el.setAttribute("data-sent-ts", t);
+    el.title = new Date(t).toLocaleString();
+    el.textContent = "🕐 " + sentAgo(t);
+  }
+  return el;
+}
+/* keep every "sent … ago" fresh while the page stays open */
+setInterval(function(){
+  var els = document.querySelectorAll("[data-sent-ts]");
+  for(var i=0;i<els.length;i++){
+    els[i].textContent = "🕐 " + sentAgo(els[i].getAttribute("data-sent-ts"));
+  }
+}, 60000);
+
+function makeReplyEl(reply){
+  var name = String(reply.name || "Anonymous").slice(0, 40);
+  var div = document.createElement("div");
+  div.className = "reply-item";
+  var head = document.createElement("div");
+  head.className = "reply-head";
+  var avatar = document.createElement("span");
+  avatar.className = "reply-avatar";
+  avatar.textContent = (name.trim().charAt(0) || "?").toUpperCase();
+  var nameEl = document.createElement("span");
+  nameEl.className = "reply-name";
+  nameEl.textContent = name;
+  head.appendChild(avatar);
+  head.appendChild(nameEl);
+  head.appendChild(sentEl("reply-sent", reply.timestamp));
+  var text = document.createElement("p");
+  text.className = "reply-text";
+  text.textContent = String(reply.text || "").slice(0, 200);
+  div.appendChild(head);
+  div.appendChild(text);
+  return div;
+}
+
 function renderReviews(rows){
   var list = $("reviewsList");
   var summary = $("reviewsSummary");
@@ -1449,7 +1612,7 @@ function renderReviews(rows){
   if(!rows.length){
     summary.classList.add("hidden");
     $("reviewsNote").textContent =
-      "No reviews yet — be the first student to share how the quiz went!";
+      "No reviews yet — be the first student to post one using the form above!";
     return;
   }
   var total = 0;
@@ -1468,25 +1631,169 @@ function renderReviews(rows){
   summary.classList.remove("hidden");
 
   rows.slice(0, 6).forEach(function(row, i){   /* latest few, newest first */
+    var name = String(row.name || "Student").slice(0, 40);
+    var replies = Array.isArray(row.replies) ? row.replies : [];
     var div = document.createElement("div");
     div.className = "visitor-review";
     div.style.animationDelay = (i * 0.06) + "s";
-    div.innerHTML = '<div class="vr-head"><span class="vr-name"></span>' +
-                    '<span class="vr-stars"></span><span class="vr-date"></span></div>' +
-                    '<p class="vr-text"></p>';
-    div.children[0].children[0].textContent =
-      String(row.name || "Student").slice(0, 40);
-    div.children[0].children[1].textContent = starString(row.rating);
-    var ts = Number(row.timestamp);
-    div.children[0].children[2].textContent =
-      (isFinite(ts) && ts > 0) ? new Date(ts).toLocaleDateString() : "";
-    div.children[1].textContent = String(row.text || "").slice(0, 280);
+
+    var head = document.createElement("div");
+    head.className = "vr-head";
+    var avatar = document.createElement("span");
+    avatar.className = "vr-avatar";
+    avatar.textContent = (name.trim().charAt(0) || "?").toUpperCase();
+    var nameEl = document.createElement("span");
+    nameEl.className = "vr-name";
+    nameEl.textContent = name;
+    var stars = document.createElement("span");
+    stars.className = "vr-stars";
+    stars.textContent = starString(row.rating);
+    head.appendChild(avatar);
+    head.appendChild(nameEl);
+    head.appendChild(stars);
+    head.appendChild(sentEl("vr-sent", row.timestamp));
+    div.appendChild(head);
+
+    var text = document.createElement("p");
+    text.className = "vr-text";
+    text.textContent = String(row.text || "").slice(0, 280);
+    div.appendChild(text);
+
+    /* replies, oldest first, nested under this review */
+    var replyList = document.createElement("div");
+    replyList.className = "reply-list";
+    replies.forEach(function(reply){ replyList.appendChild(makeReplyEl(reply)); });
+    div.appendChild(replyList);
+
+    /* Reply button + hidden reply form */
+    var actions = document.createElement("div");
+    actions.className = "vr-actions";
+    var toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "reply-toggle";
+    toggle.setAttribute("aria-expanded", "false");
+    function paintToggle(){
+      var n = replyList.children.length;
+      toggle.textContent = "↩ Reply" + (n ? " (" + n + ")" : "");
+    }
+    paintToggle();
+    actions.appendChild(toggle);
+    div.appendChild(actions);
+
+    var form = document.createElement("div");
+    form.className = "reply-form hidden";
+    var nameLabel = document.createElement("label");
+    nameLabel.className = "field";
+    nameLabel.textContent = "Your name (optional)";
+    var nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.maxLength = 40;
+    nameInput.placeholder = "e.g. Ali";
+    nameInput.autocomplete = "name";
+    var replyLabel = document.createElement("label");
+    replyLabel.className = "field";
+    replyLabel.textContent = "Your reply to " + name;
+    var replyInput = document.createElement("textarea");
+    replyInput.maxLength = 200;
+    replyInput.rows = 2;
+    replyInput.placeholder = "Write your reply…";
+    var count = document.createElement("span");
+    count.className = "char-count";
+    count.textContent = "0 / 200";
+    replyInput.addEventListener("input", function(){
+      count.textContent = this.value.length + " / 200";
+    });
+    var formActions = document.createElement("div");
+    formActions.className = "reply-form-actions";
+    var sendBtn = document.createElement("button");
+    sendBtn.type = "button";
+    sendBtn.className = "btn small";
+    sendBtn.textContent = "Send reply ↩";
+    var cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "btn ghost small";
+    cancelBtn.textContent = "Cancel";
+    formActions.appendChild(sendBtn);
+    formActions.appendChild(cancelBtn);
+    var status = document.createElement("p");
+    status.className = "form-note hidden";
+    status.setAttribute("aria-live", "polite");
+    form.appendChild(nameLabel);
+    form.appendChild(nameInput);
+    form.appendChild(replyLabel);
+    form.appendChild(replyInput);
+    form.appendChild(count);
+    form.appendChild(formActions);
+    form.appendChild(status);
+    div.appendChild(form);
+
+    toggle.addEventListener("click", function(){
+      var opening = form.classList.contains("hidden");
+      form.classList.toggle("hidden", !opening);
+      toggle.setAttribute("aria-expanded", opening ? "true" : "false");
+      if(opening) replyInput.focus();
+    });
+    cancelBtn.addEventListener("click", function(){
+      form.classList.add("hidden");
+      toggle.setAttribute("aria-expanded", "false");
+    });
+    sendBtn.addEventListener("click", function(){
+      submitReply(row.id, nameInput, replyInput, count, sendBtn, status,
+                  replyList, paintToggle);
+    });
+
     list.appendChild(div);
   });
   $("reviewsNote").textContent = rows.length > 6
     ? "Showing the 6 latest reviews."
     : "";
 }
+
+function submitReply(reviewId, nameInput, replyInput, count, sendBtn, status,
+                     replyList, paintToggle){
+  function setStatus(text, kind){
+    status.textContent = text;
+    status.className = "form-note" + (kind ? " " + kind : "") + (text ? "" : " hidden");
+  }
+  var name = nameInput.value.trim().slice(0, 40) || "Anonymous";
+  var text = replyInput.value.trim().slice(0, 200);
+  if(!reviewId){
+    setStatus("Sorry, replies are not available for this review.", "err");
+    return;
+  }
+  if(!text){
+    setStatus("Please write your reply first.", "err");
+    replyInput.focus();
+    return;
+  }
+  if(!firebaseConfigured()){
+    setStatus("Replies are not connected yet, so your reply could not be saved.", "err");
+    return;
+  }
+  sendBtn.disabled = true;
+  sendBtn.textContent = "Sending reply…";
+  initFirebase().then(function(db){
+    return db.ref("reviewReplies/" + reviewId).push({
+      name: name,
+      text: text,
+      timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
+  }).then(function(){
+    sendBtn.disabled = false;
+    sendBtn.textContent = "Send reply ↩";
+    replyList.appendChild(makeReplyEl(
+      { name: name, text: text, timestamp: Date.now() }));
+    paintToggle();
+    replyInput.value = "";
+    count.textContent = "0 / 200";
+    setStatus("Thank you! Your reply has been posted. ↩", "ok");
+  }).catch(function(){
+    sendBtn.disabled = false;
+    sendBtn.textContent = "Send reply ↩";
+    setStatus("Sorry, your reply could not be saved. Please check your connection and try again.", "err");
+  });
+}
+
 function refreshReviews(){
   if(!firebaseConfigured()){
     renderReviews([]);
@@ -1495,14 +1802,34 @@ function refreshReviews(){
     return;
   }
   initFirebase().then(function(db){
-    return db.ref("reviews").orderByChild("timestamp").limitToLast(50).once("value");
-  }).then(function(snap){
-    var rows = [];
-    snap.forEach(function(child){
-      var v = child.val();
-      if(v && typeof v === "object") rows.push(v);
-    });
-    rows.sort(function(a, b){ return (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0); });
+    return db.ref("reviews").orderByChild("timestamp").limitToLast(50).once("value")
+      .then(function(snap){
+        var rows = [];
+        snap.forEach(function(child){
+          var v = child.val();
+          if(v && typeof v === "object"){ v.id = child.key; rows.push(v); }
+        });
+        rows.sort(function(a, b){ return (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0); });
+        /* load replies for the reviews that will be shown; if the
+           reviewReplies rules are not set yet, reviews still show */
+        var shown = rows.slice(0, 6);
+        return Promise.all(shown.map(function(row){
+          return db.ref("reviewReplies/" + row.id).once("value")
+            .then(function(rSnap){
+              var replies = [];
+              rSnap.forEach(function(child){
+                var v = child.val();
+                if(v && typeof v === "object") replies.push(v);
+              });
+              replies.sort(function(a, b){
+                return (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0);
+              });
+              row.replies = replies.slice(-30);
+            })
+            .catch(function(){ row.replies = []; });
+        })).then(function(){ return rows; });
+      });
+  }).then(function(rows){
     renderReviews(rows);
   }).catch(function(){
     $("reviewsNote").textContent =
@@ -1548,7 +1875,7 @@ function submitReview(){
     selectedRating = 0;
     paintStars(0);
     setFormStatus("reviewStatus",
-      "Thank you, " + name + "! Your review has been posted above. ⭐", "ok");
+      "Thank you, " + name + "! Your review has been posted below. ⭐", "ok");
     refreshReviews();
   }).catch(function(){
     btn.disabled = false;
@@ -1654,15 +1981,11 @@ $("questionText").addEventListener("input", function(){
   items.forEach(function(item){
     var btn = item.querySelector(".faq-q");
     btn.addEventListener("click", function(){
+      /* each question toggles on its own, so the alternating
+         question-box / plain-answer rows stay in place */
       var willOpen = !item.classList.contains("open");
-      items.forEach(function(other){
-        other.classList.remove("open");
-        other.querySelector(".faq-q").setAttribute("aria-expanded", "false");
-      });
-      if(willOpen){
-        item.classList.add("open");
-        btn.setAttribute("aria-expanded", "true");
-      }
+      item.classList.toggle("open", willOpen);
+      btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
     });
   });
 })();
