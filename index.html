@@ -338,7 +338,11 @@
   .pill.no{border-color:var(--red);color:var(--red);background:var(--red-soft)}
   .pill.subj{border-color:var(--teal);color:var(--teal-dark);background:var(--teal-soft)}
 
-  .lb-list{display:grid;gap:14px;margin-top:20px}
+  /* Leaderboard stays vertically extended even when nobody is on it yet:
+     the box keeps a generous height and the empty area stays blank.
+     When entries exist they simply fill (and grow past) this height. */
+  .box.leaderboard-box{min-height:clamp(560px,78vh,680px)}
+  .lb-list{display:grid;gap:14px;margin-top:20px;align-content:start}
   .lb-row{
     display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:16px;
     border:2px solid var(--line);border-radius:10px;padding:17px 20px;background:#fbfdff;
@@ -619,7 +623,7 @@
       <button class="btn wide" id="checkMarkedBtn" type="button">Check my marked MCQs</button>
     </div>
 
-    <div class="box">
+    <div class="box leaderboard-box">
       <h2>🏆 Leaderboard</h2>
       <div class="lb-list" id="homeLeaderboard"></div>
       <p class="lb-note" id="homeLeaderboardNote"></p>
@@ -803,7 +807,7 @@
       <div id="reviewList"></div>
     </div>
 
-    <div class="box">
+    <div class="box leaderboard-box">
       <h2>🏆 Leaderboard</h2>
       <div class="lb-list" id="resultLeaderboard"></div>
       <p class="lb-note" id="resultLeaderboardNote"></p>
