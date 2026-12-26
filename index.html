@@ -293,11 +293,13 @@
   .lb-note{color:var(--muted);line-height:1.55;font-size:.93rem}
 
   /* ---------- reviews & visitor questions ---------- */
-  /* ONE Student Reviews section: post-review form on top, posted
-     reviews below it in the same box, split by a simple divider */
-  .reviews-divider{border-top:2px dashed var(--line);margin-top:26px;padding-top:18px}
-  .reviews-list-title{margin:0;font-size:1.05rem;color:var(--navy)}
-  .reviews-divider .lb-note{margin-top:10px}
+  /* Post-a-review form in its own box, then the posted reviews in a
+     separate box noticeably below it, so the two never look mixed up */
+  .box.reviews-list-box{
+    margin-top:38px;border-color:var(--amber);
+    background:linear-gradient(180deg,#fffaf0,#fff);
+  }
+  .reviews-list-box .lb-note{margin-top:12px}
   .reviews-summary{
     margin-top:14px;border:2px solid var(--amber);background:var(--amber-soft);
     border-radius:10px;padding:12px 14px;font-weight:700;color:var(--navy);text-align:center;
@@ -520,10 +522,10 @@
       <p class="lb-note" id="homeLeaderboardNote"></p>
     </div>
 
-    <!-- ===== STUDENT REVIEWS: one section — form on top, reviews below ===== -->
+    <!-- ===== POST A REVIEW: the form, in its own box ===== -->
     <div class="box highlight" id="reviewsBox">
-      <h2>⭐ Student Reviews</h2>
-      <p>Tried the quiz? Post your review below — it will appear under <b>Reviews from students</b> in this same section, where anyone can also reply to it.</p>
+      <h2>✍️ Post a review</h2>
+      <p>Tried the quiz? Share your experience below — your review will appear in the <b>Reviews from students</b> section underneath, where anyone can also reply to it.</p>
 
       <label class="field" for="reviewName">Your name</label>
       <input type="text" id="reviewName" placeholder="e.g. Fatima" autocomplete="name" maxlength="40" />
@@ -543,13 +545,15 @@
       <span class="char-count" id="reviewCharCount">0 / 280</span>
       <button class="btn amber wide" id="submitReviewBtn" type="button">Post my review ⭐</button>
       <p class="form-note hidden" id="reviewStatus" aria-live="polite"></p>
+    </div>
 
-      <div class="reviews-divider">
-        <h3 class="reviews-list-title">Reviews from students</h3>
-        <div class="reviews-summary hidden" id="reviewsSummary"></div>
-        <div class="review-list" id="reviewsList"></div>
-        <p class="lb-note" id="reviewsNote">Loading reviews…</p>
-      </div>
+    <!-- ===== REVIEWS FROM STUDENTS: separate box, below the form ===== -->
+    <div class="box reviews-list-box" id="reviewsListBox">
+      <h2>⭐ Reviews from students</h2>
+      <p>What students said about the quiz — tap <b>Reply</b> on any review to respond to it.</p>
+      <div class="reviews-summary hidden" id="reviewsSummary"></div>
+      <div class="review-list" id="reviewsList"></div>
+      <p class="lb-note" id="reviewsNote">Loading reviews…</p>
     </div>
 
     <!-- ================= VISITOR QUESTIONS ================= -->
