@@ -1,0 +1,1185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>MDCAT and Board Quiz</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --ink:#14202e;
+    --muted:#5b6b7c;
+    --line:#d8e2ec;
+    --navy:#0d3b5e;
+    --teal:#0e7c86;
+    --teal-dark:#0a5f67;
+    --teal-soft:#e6f4f5;
+    --amber:#f2a007;
+    --amber-soft:#fdf3e0;
+    --green:#1d9d5f;
+    --green-soft:#e5f6ec;
+    --red:#d64545;
+    --red-soft:#fdecec;
+    --shadow:0 10px 30px rgba(13,59,94,.10);
+    --shadow-sm:0 4px 14px rgba(13,59,94,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{touch-action:manipulation;cursor:pointer}
+  .wrap{max-width:780px;margin:0 auto;padding:22px 16px 48px}
+
+  /* ---------- loading animation ---------- */
+  #loader{
+    position:fixed;inset:0;background:#fff;z-index:60;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+    transition:opacity .45s ease,visibility .45s ease;
+  }
+  #loader.done{opacity:0;visibility:hidden;pointer-events:none}
+  .load-dots{display:flex;gap:10px}
+  .load-dots span{
+    width:16px;height:16px;border-radius:4px;background:var(--teal);
+    animation:dotBounce .9s ease-in-out infinite;
+  }
+  .load-dots span:nth-child(2){background:var(--amber);animation-delay:.15s}
+  .load-dots span:nth-child(3){background:var(--navy);animation-delay:.3s}
+  @keyframes dotBounce{
+    0%,100%{transform:translateY(0) rotate(0deg)}
+    40%{transform:translateY(-16px) rotate(45deg)}
+    70%{transform:translateY(2px) rotate(90deg)}
+  }
+  .load-bar{width:210px;height:10px;border:2px solid var(--line);border-radius:6px;overflow:hidden;background:#f4f8fb}
+  .load-bar i{
+    display:block;height:100%;width:45%;border-radius:4px;
+    background:linear-gradient(90deg,var(--teal),var(--amber),var(--teal));
+    background-size:200% 100%;
+    animation:shimmer 1.1s ease-in-out infinite;
+  }
+  @keyframes shimmer{0%{transform:translateX(-110%)}100%{transform:translateX(240%)}}
+  .load-text{color:var(--muted);font-weight:600;letter-spacing:.04em;font-size:.92rem}
+
+  /* ---------- header ---------- */
+  header.top{text-align:center;padding:14px 6px 6px;animation:riseIn .6s ease both}
+  .badge{
+    display:inline-block;background:var(--navy);color:#fff;font-weight:700;
+    font-size:.78rem;letter-spacing:.14em;padding:7px 14px;border-radius:6px;
+  }
+  h1{margin:14px 0 6px;font-size:clamp(1.7rem,5.4vw,2.5rem);line-height:1.12;color:var(--navy)}
+  h1 .accent{color:var(--teal)}
+  .sub{margin:0 auto;color:var(--muted);max-width:520px;line-height:1.55}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+  /* compact header while attempting / viewing result, so the MCQ sits higher */
+  body.compact header.top{padding-top:4px}
+  body.compact h1{font-size:1.45rem;margin:10px 0 0}
+  body.compact .sub,body.compact .chips{display:none}
+  .chip{
+    border:2px solid var(--line);background:#f7fafc;border-radius:6px;
+    padding:7px 12px;font-size:.85rem;font-weight:600;color:var(--navy);
+  }
+  .chip.hot{border-color:var(--amber);background:var(--amber-soft)}
+
+  /* ---------- screens & boxes ---------- */
+  .screen{display:none}
+  .screen.active{display:block;animation:screenIn .5s ease both}
+  @keyframes screenIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .box{
+    border:2px solid var(--line);border-radius:12px;background:#fff;
+    box-shadow:var(--shadow-sm);padding:20px;margin-top:18px;
+    animation:riseIn .55s ease both;
+  }
+  .box.highlight{border-color:var(--teal);background:linear-gradient(180deg,#f4fbfb,#fff);box-shadow:var(--shadow)}
+  .box h2{margin:0 0 8px;font-size:1.22rem;color:var(--navy)}
+  .box p{margin:0;color:var(--muted);line-height:1.55}
+
+  .info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+  @media(min-width:620px){.info-grid{grid-template-columns:repeat(4,1fr)}}
+  .info{
+    border:2px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center;background:#fff;
+    animation:riseIn .55s ease both;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+  }
+  .info:hover{transform:translateY(-3px);border-color:var(--teal);box-shadow:var(--shadow-sm)}
+  .info b{display:block;font-size:1.45rem;color:var(--teal-dark)}
+  .info span{font-size:.82rem;color:var(--muted);font-weight:600}
+
+  label.field{display:block;margin-top:16px;font-weight:700;color:var(--navy);font-size:.92rem}
+  input[type="text"]{
+    width:100%;margin-top:8px;padding:14px;border:2px solid var(--line);border-radius:10px;
+    font-size:1rem;background:#fbfdff;transition:border-color .25s ease,box-shadow .25s ease;
+  }
+  input[type="text"]:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px var(--teal-soft)}
+
+  /* ---------- buttons + click ripple ---------- */
+  .btn{
+    position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:2px solid var(--teal);border-radius:10px;background:var(--teal);color:#fff;
+    font-weight:700;font-size:1.02rem;padding:14px 22px;min-height:52px;
+    transition:transform .15s ease,background .25s ease,box-shadow .25s ease;
+    box-shadow:0 8px 20px rgba(14,124,134,.25);
+  }
+  .btn:hover{background:var(--teal-dark)}
+  .btn:active{transform:scale(.97)}
+  .btn.wide{width:100%;margin-top:16px}
+  .btn.ghost{background:#fff;color:var(--navy);border-color:var(--line);box-shadow:none}
+  .btn.ghost:hover{border-color:var(--teal);color:var(--teal-dark);background:var(--teal-soft)}
+  .btn.amber{background:var(--amber);border-color:var(--amber);color:#3a2700;box-shadow:0 8px 20px rgba(242,160,7,.3)}
+  .btn.amber:hover{background:#d98e06}
+  .btn.small{min-height:44px;padding:10px 16px;font-size:.94rem}
+  .ripple{
+    position:absolute;border-radius:50%;pointer-events:none;
+    background:rgba(255,255,255,.55);transform:translate(-50%,-50%) scale(0);
+    animation:rippleGo .55s ease-out forwards;
+  }
+  .ripple.dark{background:rgba(14,124,134,.28)}
+  @keyframes rippleGo{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+
+  .stat-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .stat{
+    flex:1 1 120px;border:2px solid var(--line);border-radius:10px;background:#f7fafc;
+    padding:12px;text-align:center;
+  }
+  .stat b{display:block;font-size:1.3rem;color:var(--navy)}
+  .stat span{font-size:.8rem;color:var(--muted);font-weight:600}
+
+  /* ---------- quiz ---------- */
+  .quiz-top{display:flex;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .subject-chip{
+    background:var(--teal-soft);border:2px solid var(--teal);color:var(--teal-dark);
+    font-weight:700;border-radius:6px;padding:7px 12px;font-size:.88rem;
+  }
+  .q-count{margin-left:auto;font-weight:700;color:var(--navy)}
+  .timer-row{display:flex;align-items:center;gap:12px;margin-top:14px}
+  .timer-num{
+    min-width:64px;text-align:center;font-weight:800;font-size:1.05rem;color:var(--navy);
+    border:2px solid var(--line);border-radius:8px;padding:7px 8px;background:#f7fafc;
+    transition:color .3s ease,border-color .3s ease,background .3s ease;
+  }
+  .timer-num.low{color:var(--red);border-color:var(--red);background:var(--red-soft);animation:pulse .8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .timer-track{flex:1;height:12px;border:2px solid var(--line);border-radius:7px;overflow:hidden;background:#f4f8fb}
+  .timer-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--teal),#35b6c2);border-radius:5px;transition:width .95s linear,background .3s ease}
+  .timer-fill.low{background:linear-gradient(90deg,var(--red),#f08a8a)}
+
+  #qCard{
+    border:2px solid var(--teal);border-radius:14px;background:#fff;box-shadow:var(--shadow);
+    padding:22px;margin-top:16px;will-change:transform,opacity;
+  }
+  #qCard.entering{animation:cardIn .55s cubic-bezier(.22,.9,.3,1) both}
+  #qCard.leaving{animation:cardOut .32s ease both}
+  @keyframes cardIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes cardOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-22px)}}
+  .q-text{font-size:1.18rem;font-weight:700;line-height:1.5;color:var(--ink);margin:0 0 18px}
+
+  .options{display:grid;gap:12px}
+  .option{
+    position:relative;overflow:hidden;text-align:left;width:100%;
+    display:flex;align-items:center;gap:12px;
+    border:2px solid var(--line);border-radius:10px;background:#fbfdff;
+    padding:15px 16px;font-size:1rem;line-height:1.45;color:var(--ink);min-height:56px;
+    transition:border-color .25s ease,background .25s ease,transform .15s ease,box-shadow .25s ease;
+    animation:optionIn .5s cubic-bezier(.22,.9,.3,1) both;
+  }
+  @keyframes optionIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .option .letter{
+    flex:0 0 auto;width:32px;height:32px;border-radius:7px;display:grid;place-items:center;
+    background:var(--navy);color:#fff;font-weight:800;font-size:.9rem;
+    transition:background .25s ease,transform .25s ease;
+  }
+  .option:not(.locked):hover{border-color:var(--teal);background:var(--teal-soft);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+  .option:not(.locked):active{transform:scale(.985)}
+  .option.locked{cursor:default}
+  .option.correct{border-color:var(--green);background:var(--green-soft)}
+  .option.correct .letter{background:var(--green);transform:scale(1.12)}
+  .option.wrong{border-color:var(--red);background:var(--red-soft);animation:shake .4s ease}
+  .option.wrong .letter{background:var(--red)}
+  .option.dim{opacity:.55}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+  .option .mark{margin-left:auto;font-weight:800;flex:0 0 auto}
+  .option.correct .mark{color:var(--green)}
+  .option.wrong .mark{color:var(--red)}
+
+  .explain{
+    display:none;margin-top:16px;border:2px solid var(--amber);background:var(--amber-soft);
+    border-radius:10px;padding:15px 16px;line-height:1.6;
+  }
+  .explain.show{display:block;animation:explainIn .5s cubic-bezier(.22,.9,.3,1) both}
+  @keyframes explainIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .explain b{color:var(--navy)}
+  .verdict{font-weight:800;margin-bottom:4px}
+  .verdict.ok{color:var(--green)}
+  .verdict.no{color:var(--red)}
+  #nextBtn{display:none}
+  #nextBtn.show{display:inline-flex;animation:explainIn .45s ease both}
+
+  .progress-wrap{margin-top:18px}
+  .progress-track{
+    height:20px;border:2px solid var(--navy);border-radius:8px;overflow:hidden;background:#eef4f9;
+  }
+  .progress-fill{
+    height:100%;width:0%;border-radius:5px;
+    background:repeating-linear-gradient(45deg,var(--teal) 0 14px,#12939e 14px 28px);
+    transition:width .65s cubic-bezier(.22,.9,.3,1);
+  }
+  .progress-text{
+    display:flex;justify-content:space-between;margin-top:8px;
+    font-weight:700;color:var(--navy);font-size:.92rem;
+  }
+  .progress-text .pop{display:inline-block}
+  .progress-text .pop.bump{animation:bump .45s ease}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25);color:var(--teal-dark)}100%{transform:scale(1)}}
+
+  /* ---------- result / review ---------- */
+  .score-box{text-align:center;border-color:var(--amber);background:linear-gradient(180deg,var(--amber-soft),#fff)}
+  .score-big{font-size:clamp(2.6rem,9vw,3.6rem);font-weight:800;color:var(--navy);line-height:1.05}
+  .score-big small{font-size:1.3rem;color:var(--muted);font-weight:700}
+  .score-msg{color:var(--muted);margin-top:6px;line-height:1.55}
+  .breakdown{display:grid;gap:12px;margin-top:6px}
+  .bd-row{display:grid;grid-template-columns:110px 1fr 52px;align-items:center;gap:12px}
+  .bd-row .bd-name{font-weight:700;color:var(--navy);font-size:.92rem}
+  .bd-track{height:14px;border:2px solid var(--line);border-radius:7px;overflow:hidden;background:#f4f8fb}
+  .bd-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#35b6c2);border-radius:5px;transition:width .9s cubic-bezier(.22,.9,.3,1)}
+  .bd-num{text-align:right;font-weight:800;color:var(--teal-dark)}
+
+  .review-item{
+    border:2px solid var(--line);border-radius:12px;padding:18px;margin-top:14px;background:#fff;
+    animation:riseIn .5s ease both;
+  }
+  .review-item .r-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .r-q{font-weight:700;line-height:1.5;margin:0 0 12px}
+  .r-opt{
+    border:2px solid var(--line);border-radius:8px;padding:10px 13px;margin-top:8px;
+    display:flex;gap:10px;align-items:center;line-height:1.45;background:#fbfdff;
+  }
+  .r-opt.correct{border-color:var(--green);background:var(--green-soft)}
+  .r-opt.wrong{border-color:var(--red);background:var(--red-soft)}
+  .r-opt .tag{margin-left:auto;font-size:.78rem;font-weight:800;white-space:nowrap}
+  .r-opt.correct .tag{color:var(--green)}
+  .r-opt.wrong .tag{color:var(--red)}
+  .r-exp{margin-top:12px;color:var(--muted);line-height:1.6;font-size:.95rem}
+  .pill{font-size:.78rem;font-weight:800;border-radius:6px;padding:5px 9px;border:2px solid var(--line);color:var(--navy);background:#f7fafc}
+  .pill.ok{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+  .pill.no{border-color:var(--red);color:var(--red);background:var(--red-soft)}
+  .pill.subj{border-color:var(--teal);color:var(--teal-dark);background:var(--teal-soft)}
+
+  .lb-list{display:grid;gap:8px;margin-top:6px}
+  .lb-row{
+    display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;
+    border:2px solid var(--line);border-radius:10px;padding:11px 14px;background:#fbfdff;
+    animation:riseIn .45s ease both;
+  }
+  .lb-row.top{border-color:var(--amber);background:var(--amber-soft)}
+  .lb-rank{font-weight:800;color:var(--navy);text-align:center}
+  .lb-name{font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lb-name small{display:block;font-weight:600;color:var(--muted);font-size:.76rem}
+  .lb-score{font-weight:800;color:var(--teal-dark)}
+  .lb-note{color:var(--muted);line-height:1.55;font-size:.93rem}
+
+  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+  .actions .btn{flex:1 1 200px}
+  footer{margin-top:34px;text-align:center;color:var(--muted);font-size:.86rem;line-height:1.6}
+  .hidden{display:none !important}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader" aria-hidden="true">
+  <div class="load-dots"><span></span><span></span><span></span></div>
+  <div class="load-bar"><i></i></div>
+  <div class="load-text">Loading your quiz…</div>
+</div>
+
+<main class="wrap">
+  <header class="top">
+    <span class="badge">MDCAT &nbsp;•&nbsp; BOARD</span>
+    <h1>MDCAT &amp; Board <span class="accent">Quiz</span></h1>
+    <p class="sub">20 shuffled MCQs from Biology, Chemistry, Physics, English and Logical Reasoning. One attempt only — make it count.</p>
+    <div class="chips">
+      <span class="chip hot">No login required</span>
+      <span class="chip">One attempt per browser</span>
+      <span class="chip">60 seconds per MCQ</span>
+      <span class="chip">Questions &amp; options shuffled</span>
+    </div>
+  </header>
+
+  <!-- ================= HOME ================= -->
+  <section id="homeScreen" class="screen active">
+    <div class="info-grid">
+      <div class="info" style="animation-delay:.05s"><b>20</b><span>MCQs</span></div>
+      <div class="info" style="animation-delay:.12s"><b>5</b><span>Subjects</span></div>
+      <div class="info" style="animation-delay:.19s"><b>60s</b><span>Per question</span></div>
+      <div class="info" style="animation-delay:.26s"><b>1</b><span>Attempt only</span></div>
+    </div>
+
+    <!-- fresh start -->
+    <div id="homeFresh" class="box highlight">
+      <h2>Start your attempt</h2>
+      <p>Every attempt gets a different shuffle of questions and options. Once you mark an answer it locks — it cannot be changed, and there is no retry.</p>
+      <label class="field" for="nameInput">Your name</label>
+      <input type="text" id="nameInput" placeholder="e.g. Ahmed" autocomplete="name" maxlength="40" />
+      <button class="btn wide" id="startBtn" type="button">Start Quiz →</button>
+    </div>
+
+    <!-- continue -->
+    <div id="homeContinue" class="box highlight hidden">
+      <h2 id="continueTitle">Welcome back!</h2>
+      <p>You left this attempt in the middle. Your marked answers are saved in this browser — pick up exactly where you stopped.</p>
+      <div class="stat-row">
+        <div class="stat"><b id="contQ">–</b><span>Current question</span></div>
+        <div class="stat"><b id="contAnswered">–</b><span>Answered</span></div>
+        <div class="stat"><b id="contScore">–</b><span>Score so far</span></div>
+      </div>
+      <button class="btn wide" id="continueBtn" type="button">Continue where you left off →</button>
+    </div>
+
+    <!-- finished -->
+    <div id="homeFinished" class="box highlight hidden">
+      <h2 id="finishedTitle">Attempt completed</h2>
+      <p>You have already finished this quiz in this browser, so it cannot be attempted again here. You can check the MCQs you marked any time.</p>
+      <div class="stat-row">
+        <div class="stat"><b id="finScore">–</b><span>Your score</span></div>
+        <div class="stat"><b id="finPercent">–</b><span>Percentage</span></div>
+      </div>
+      <button class="btn wide" id="checkMarkedBtn" type="button">Check my marked MCQs</button>
+    </div>
+
+    <div class="box">
+      <h2>Take this quiz anywhere</h2>
+      <p>Download this quiz as a single HTML file. It works offline in any browser — just open the file and start. Each browser still gets only one attempt.</p>
+      <button class="btn amber wide" id="downloadBtn" type="button">⬇ Download HTML file</button>
+    </div>
+
+    <div class="box">
+      <h2>🏆 Leaderboard</h2>
+      <div class="lb-list" id="homeLeaderboard"></div>
+      <p class="lb-note" id="homeLeaderboardNote"></p>
+    </div>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="quizScreen" class="screen">
+    <div class="quiz-top">
+      <button class="btn ghost small" id="quizHomeBtn" type="button">← Home</button>
+      <span class="subject-chip" id="subjectChip">Biology</span>
+      <span class="q-count" id="qCount">Question 1 of 20</span>
+    </div>
+
+    <div class="timer-row">
+      <div class="timer-num" id="timerNum">60s</div>
+      <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+    </div>
+
+    <div id="qCard">
+      <p class="q-text" id="qText"></p>
+      <div class="options" id="options"></div>
+      <div class="explain" id="explainBox">
+        <div class="verdict" id="verdict"></div>
+        <div id="explainText"></div>
+      </div>
+      <button class="btn wide" id="nextBtn" type="button">Next question →</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text">
+        <span><span class="pop" id="answeredCount">0</span>/20 answered</span>
+        <span>Score: <span class="pop" id="liveScore">0</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="resultScreen" class="screen">
+    <div class="box score-box">
+      <h2 id="resultTitle">Your result</h2>
+      <div class="score-big"><span id="scoreNum">0</span><small> / 20</small></div>
+      <p class="score-msg" id="scoreMsg"></p>
+    </div>
+
+    <div class="box">
+      <h2>Subject-wise breakdown</h2>
+      <div class="breakdown" id="breakdown"></div>
+    </div>
+
+    <div class="box">
+      <h2>Check your marked MCQs</h2>
+      <p>These are the questions from your attempt, in the order you saw them, with the answer you marked.</p>
+      <div id="reviewList"></div>
+    </div>
+
+    <div class="box">
+      <h2>🏆 Leaderboard</h2>
+      <div class="lb-list" id="resultLeaderboard"></div>
+      <p class="lb-note" id="resultLeaderboardNote"></p>
+    </div>
+
+    <div class="actions">
+      <button class="btn ghost" id="resultHomeBtn" type="button">← Back to home</button>
+      <button class="btn amber" id="downloadBtn2" type="button">⬇ Download HTML file</button>
+    </div>
+  </section>
+
+  <footer>
+    MDCAT &amp; Board Quiz • No login required • One attempt per browser<br />
+    After finishing, this browser can only check the marked MCQs — no retry.
+  </footer>
+</main>
+
+<script>
+/* =====================================================================
+   FIREBASE CONFIG — connected to project "mdcat-quiz-50835".
+   The leaderboard lives in the Realtime Database under "leaderboard".
+   Realtime Database rules needed (Build → Realtime Database → Rules):
+     {
+       "rules": {
+         "leaderboard": {
+           ".read": true,
+           ".indexOn": ["score"],
+           "$entry": {
+             ".write": "!data.exists() && newData.child('score').isNumber()
+                        && newData.child('score').val() >= 0
+                        && newData.child('score').val() <= 20"
+           }
+         }
+       }
+     }
+   ===================================================================== */
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAzkarB_rMMnH3t0aK3YmeSmrsQqwOIe68",
+  authDomain: "mdcat-quiz-50835.firebaseapp.com",
+  databaseURL: "https://mdcat-quiz-50835-default-rtdb.firebaseio.com",
+  projectId: "mdcat-quiz-50835",
+  storageBucket: "mdcat-quiz-50835.firebasestorage.app",
+  messagingSenderId: "363045358429",
+  appId: "1:363045358429:web:130ea6fab71c9ad817b6b4",
+  measurementId: "G-8ZJCLK3PG3"
+};
+
+/* Capture a clean copy of this file before anything changes, so the
+   "Download HTML file" button can hand back the exact standalone quiz. */
+var SOURCE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
+
+/* ================= question bank ================= */
+var QUESTIONS = [
+  {
+    subject: "Biology", difficulty: "MDCAT",
+    q: "In humans, fertilisation normally takes place in which part of the female reproductive system?",
+    options: ["Uterus", "Ampulla of the fallopian tube", "Ovary", "Cervix"],
+    answer: 1,
+    explain: "The sperm meets the ovum in the ampulla, the widest part of the fallopian (uterine) tube. The fertilised egg then travels to the uterus for implantation.",
+  },
+  {
+    subject: "Biology", difficulty: "Board",
+    q: "Which hormone is secreted by the beta cells of the islets of Langerhans to lower blood glucose?",
+    options: ["Glucagon", "Adrenaline", "Insulin", "Thyroxine"],
+    answer: 2,
+    explain: "Insulin from pancreatic beta cells promotes glucose uptake and glycogen formation, lowering blood glucose. Glucagon from alpha cells does the opposite.",
+  },
+  {
+    subject: "Biology", difficulty: "MDCAT",
+    q: "During DNA replication, which enzyme unwinds and separates the two strands of the double helix?",
+    options: ["DNA polymerase", "Ligase", "Primase", "Helicase"],
+    answer: 3,
+    explain: "Helicase breaks hydrogen bonds between base pairs to open the replication fork. Polymerase then builds new strands and ligase seals the gaps.",
+  },
+  {
+    subject: "Biology", difficulty: "Board",
+    q: "Mature red blood cells in mammals are unusual because they lack a:",
+    options: ["Cell membrane", "Nucleus", "Haemoglobin", "Cytoplasm"],
+    answer: 1,
+    explain: "Mature mammalian RBCs lose their nucleus, freeing maximum space for haemoglobin and giving the biconcave shape for gas exchange.",
+  },
+  {
+    subject: "Biology", difficulty: "Topper",
+    q: "In a Mendelian dihybrid cross (AaBb × AaBb), the phenotypic ratio in the F₂ generation is:",
+    options: ["3 : 1", "1 : 2 : 1", "9 : 3 : 3 : 1", "1 : 1 : 1 : 1"],
+    answer: 2,
+    explain: "Independent assortment of two gene pairs gives 9 dominant–dominant : 3 dominant–recessive : 3 recessive–dominant : 1 double recessive.",
+  },
+  {
+    subject: "Biology", difficulty: "MDCAT",
+    q: "The light-dependent reactions of photosynthesis take place in the:",
+    options: ["Stroma", "Thylakoid membrane", "Outer chloroplast membrane", "Mitochondrial matrix"],
+    answer: 1,
+    explain: "Photosystems and the electron transport chain sit in the thylakoid membrane, producing ATP and NADPH. The Calvin cycle runs in the stroma.",
+  },
+  {
+    subject: "Chemistry", difficulty: "Board",
+    q: "What is the pH of a 0.01 mol/dm³ solution of hydrochloric acid?",
+    options: ["1", "2", "12", "0.01"],
+    answer: 1,
+    explain: "HCl is a strong acid, so [H⁺] = 0.01 = 10⁻² mol/dm³. pH = −log(10⁻²) = 2.",
+  },
+  {
+    subject: "Chemistry", difficulty: "MDCAT",
+    q: "The oxidation state of chromium in potassium dichromate, K₂Cr₂O₇, is:",
+    options: ["+3", "+5", "+6", "+7"],
+    answer: 2,
+    explain: "2(+1) + 2(Cr) + 7(−2) = 0, so 2Cr = +12 and each chromium is +6.",
+  },
+  {
+    subject: "Chemistry", difficulty: "Topper",
+    q: "Which of the following is the strongest acid?",
+    options: ["HClO", "HClO₂", "HClO₃", "HClO₄"],
+    answer: 3,
+    explain: "Acid strength rises with the number of oxygens on chlorine: perchloric acid (HClO₄) is the strongest of the oxoacids listed.",
+  },
+  {
+    subject: "Chemistry", difficulty: "MDCAT",
+    q: "The hybridisation of each carbon atom in ethyne (C₂H₂) is:",
+    options: ["sp³", "sp²", "sp", "sp³d"],
+    answer: 2,
+    explain: "Each carbon in ethyne forms a triple bond and one single bond — two sigma bonds — so it is sp hybridised with linear geometry (180°).",
+  },
+  {
+    subject: "Chemistry", difficulty: "Board",
+    q: "How many moles are present in 44 g of carbon dioxide (CO₂)?",
+    options: ["0.5 mol", "1 mol", "2 mol", "44 mol"],
+    answer: 1,
+    explain: "Molar mass of CO₂ = 12 + 2(16) = 44 g/mol, so 44 g is exactly 1 mole.",
+  },
+  {
+    subject: "Physics", difficulty: "Board",
+    q: "The SI unit of momentum is:",
+    options: ["kg m s⁻¹", "kg m s⁻²", "N m", "J s⁻¹"],
+    answer: 0,
+    explain: "Momentum = mass × velocity, so its unit is kg × m/s = kg m s⁻¹. kg m s⁻² is the newton (force).",
+  },
+  {
+    subject: "Physics", difficulty: "MDCAT",
+    q: "For a projectile launched and landing at the same height, maximum range is achieved at a launch angle of:",
+    options: ["30°", "45°", "60°", "90°"],
+    answer: 1,
+    explain: "Range R = u² sin2θ / g is maximum when sin2θ = 1, i.e. 2θ = 90°, so θ = 45°.",
+  },
+  {
+    subject: "Physics", difficulty: "Board",
+    q: "Resistors of 2 Ω and 3 Ω are connected in series across a battery. Their combined resistance is:",
+    options: ["1.2 Ω", "2.5 Ω", "5 Ω", "6 Ω"],
+    answer: 2,
+    explain: "In series resistances simply add: 2 + 3 = 5 Ω. (In parallel the result would be 1.2 Ω.)",
+  },
+  {
+    subject: "Physics", difficulty: "MDCAT",
+    q: "A body of mass 2 kg accelerates at 3 m/s². The net force acting on it is:",
+    options: ["1.5 N", "5 N", "6 N", "12 N"],
+    answer: 2,
+    explain: "Newton's second law: F = ma = 2 × 3 = 6 N.",
+  },
+  {
+    subject: "English", difficulty: "Board",
+    q: "Choose the word closest in meaning to “candid”:",
+    options: ["Frank", "Clever", "Rude", "Silent"],
+    answer: 0,
+    explain: "“Candid” means truthful and straightforward — frank. It does not mean rude; a candid person is honest, not insulting.",
+  },
+  {
+    subject: "English", difficulty: "MDCAT",
+    q: "Which sentence is grammatically correct?",
+    options: [
+      "Neither of the boys were present.",
+      "Neither of the boys was present.",
+      "Neither of the boys are present.",
+      "Neither of the boys have been present.",
+    ],
+    answer: 1,
+    explain: "“Neither” is singular, so it takes the singular verb “was”, even though “boys” follows it.",
+  },
+  {
+    subject: "English", difficulty: "Board",
+    q: "Choose the word opposite in meaning to “scarce”:",
+    options: ["Rare", "Costly", "Abundant", "Hidden"],
+    answer: 2,
+    explain: "“Scarce” means in short supply; its antonym is “abundant” — plentiful. “Rare” is a synonym, not an antonym.",
+  },
+  {
+    subject: "Logical Reasoning", difficulty: "Topper",
+    q: "What comes next in the sequence 2, 6, 12, 20, 30, …?",
+    options: ["36", "40", "42", "44"],
+    answer: 2,
+    explain: "Differences grow by 2 each time: +4, +6, +8, +10, so next is +12 → 30 + 12 = 42. (Each term is n(n+1).)",
+  },
+  {
+    subject: "Logical Reasoning", difficulty: "MDCAT",
+    q: "If all doctors are graduates, which conclusion must be true?",
+    options: [
+      "All graduates are doctors.",
+      "Some graduates are doctors.",
+      "No graduate is a doctor.",
+      "All graduates are not doctors.",
+    ],
+    answer: 1,
+    explain: "Doctors form a group inside graduates, so at least some graduates are doctors. The reverse — all graduates are doctors — does not follow.",
+  },
+
+];
+
+var TOTAL = QUESTIONS.length;      /* 20 */
+var TIME_PER_Q = 60;
+var STORAGE_KEY = "mdcatBoardQuiz.v1";
+var LETTERS = ["A","B","C","D"];
+
+/* ================= storage (one attempt per browser) ================= */
+var memoryFallback = null;
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ memoryFallback = JSON.stringify(state); }
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  if(memoryFallback){ try{ return JSON.parse(memoryFallback); }catch(e){} }
+  return null;
+}
+
+/* ================= state ================= */
+var state = loadState();   /* null | {name, order, optionOrders, current, answers, finished, remaining} */
+var timerId = null;
+var transitioning = false;
+
+function $(id){ return document.getElementById(id); }
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t=a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+function answeredCount(){
+  if(!state) return 0;
+  return Object.keys(state.answers).length;
+}
+function scoreSoFar(){
+  if(!state) return 0;
+  var s=0;
+  for(var k in state.answers){ if(state.answers[k].correct) s++; }
+  return s;
+}
+
+/* ================= ripple where the click happens ================= */
+document.addEventListener("pointerdown", function(e){
+  var el = e.target.closest ? e.target.closest(".btn, .option") : null;
+  if(!el || el.classList.contains("locked")) return;
+  var rect = el.getBoundingClientRect();
+  var size = Math.max(rect.width, rect.height) * 2.2;
+  var r = document.createElement("span");
+  r.className = "ripple" + (el.classList.contains("ghost") || el.classList.contains("option") ? " dark" : "");
+  r.style.width = r.style.height = size + "px";
+  r.style.left = (e.clientX - rect.left) + "px";
+  r.style.top  = (e.clientY - rect.top) + "px";
+  el.appendChild(r);
+  setTimeout(function(){ r.remove(); }, 600);
+}, true);
+
+/* ================= screens ================= */
+function showScreen(id){
+  document.body.classList.toggle("compact", id !== "homeScreen");
+  ["homeScreen","quizScreen","resultScreen"].forEach(function(s){
+    $(s).classList.toggle("active", s===id);
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function renderHome(){
+  stopTimer();
+  var fresh = !state;
+  var finished = state && state.finished;
+  var inProgress = state && !state.finished;
+  $("homeFresh").classList.toggle("hidden", !fresh);
+  $("homeContinue").classList.toggle("hidden", !inProgress);
+  $("homeFinished").classList.toggle("hidden", !finished);
+
+  if(inProgress){
+    $("continueTitle").textContent = "Welcome back" + (state.name ? ", " + state.name : "") + "!";
+    $("contQ").textContent = (state.current+1) + " / " + TOTAL;
+    $("contAnswered").textContent = answeredCount() + " / " + TOTAL;
+    $("contScore").textContent = scoreSoFar();
+  }
+  if(finished){
+    var sc = scoreSoFar();
+    $("finishedTitle").textContent = "Attempt completed" + (state.name ? ", " + state.name : "");
+    $("finScore").textContent = sc + " / " + TOTAL;
+    $("finPercent").textContent = Math.round(sc/TOTAL*100) + "%";
+    saveScoreToLeaderboard();      /* no-op unless Firebase is configured */
+  }
+  refreshLeaderboard();
+  showScreen("homeScreen");
+}
+
+/* ================= attempt lifecycle ================= */
+function startAttempt(){
+  var name = $("nameInput").value.trim();
+  var order = shuffle(QUESTIONS.map(function(_,i){ return i; }));
+  var optionOrders = {};
+  order.forEach(function(qi){
+    optionOrders[qi] = shuffle([0,1,2,3]);
+  });
+  state = {
+    name: name,
+    order: order,
+    optionOrders: optionOrders,
+    current: 0,
+    answers: {},
+    finished: false,
+    remaining: TIME_PER_Q
+  };
+  saveState();
+  openQuiz();
+}
+
+function openQuiz(){
+  showScreen("quizScreen");
+  renderQuestion(true);
+}
+
+function currentQuestion(){
+  var qi = state.order[state.current];
+  return { index: qi, data: QUESTIONS[qi], optionOrder: state.optionOrders[qi] };
+}
+
+function renderQuestion(animateIn){
+  var cq = currentQuestion();
+  var q = cq.data;
+  var saved = state.answers[cq.index];
+
+  $("subjectChip").textContent = q.subject + (q.difficulty ? " • " + q.difficulty : "");
+  $("qCount").textContent = "Question " + (state.current+1) + " of " + TOTAL;
+  $("qText").textContent = q.q;
+
+  var box = $("options");
+  box.innerHTML = "";
+  cq.optionOrder.forEach(function(origIdx, pos){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+    btn.style.animationDelay = (pos * 0.09) + "s";
+    btn.innerHTML = '<span class="letter">' + LETTERS[pos] + '</span><span></span>';
+    btn.children[1].textContent = q.options[origIdx];
+    btn.setAttribute("data-orig", origIdx);
+    /* pointerdown = instant marking, no click delay */
+    btn.addEventListener("pointerdown", function(e){
+      e.preventDefault();
+      markAnswer(origIdx);
+    });
+    btn.addEventListener("click", function(){ markAnswer(origIdx); }); /* keyboard */
+    box.appendChild(btn);
+  });
+
+  $("explainBox").classList.remove("show");
+  $("nextBtn").classList.remove("show");
+  $("nextBtn").textContent = (state.current === TOTAL-1) ? "See my result →" : "Next question →";
+
+  updateProgress(false);
+
+  var card = $("qCard");
+  card.classList.remove("leaving","entering");
+  if(animateIn){
+    void card.offsetWidth; /* restart animation */
+    card.classList.add("entering");
+  }
+
+  if(saved){
+    paintAnswer(saved);
+    stopTimer();
+    setTimerDisplay(state.remaining);
+  }else{
+    startTimer();
+  }
+}
+
+function paintAnswer(saved){
+  var cq = currentQuestion();
+  var q = cq.data;
+  var opts = $("options").children;
+  for(var i=0;i<opts.length;i++){
+    var orig = parseInt(opts[i].getAttribute("data-orig"),10);
+    opts[i].classList.add("locked");
+    if(orig === q.answer){
+      opts[i].classList.add("correct");
+      opts[i].insertAdjacentHTML("beforeend", '<span class="mark">✓</span>');
+    }else if(saved.selected === orig){
+      opts[i].classList.add("wrong");
+      opts[i].insertAdjacentHTML("beforeend", '<span class="mark">✗</span>');
+    }else{
+      opts[i].classList.add("dim");
+    }
+  }
+  var verdict = $("verdict");
+  if(saved.selected === null){
+    verdict.textContent = "⏰ Time up — not marked.";
+    verdict.className = "verdict no";
+  }else if(saved.correct){
+    verdict.textContent = "✓ Correct!";
+    verdict.className = "verdict ok";
+  }else{
+    verdict.textContent = "✗ Incorrect.";
+    verdict.className = "verdict no";
+  }
+  $("explainText").innerHTML = "<b>Explanation:</b> ";
+  $("explainText").appendChild(document.createTextNode(q.explain));
+  $("explainBox").classList.add("show");
+  $("nextBtn").classList.add("show");
+}
+
+function markAnswer(origIdx){
+  if(!state || state.finished || transitioning) return;
+  var cq = currentQuestion();
+  if(state.answers[cq.index]) return;        /* already locked */
+  stopTimer();
+  state.answers[cq.index] = {
+    selected: origIdx,
+    correct: origIdx === cq.data.answer
+  };
+  saveState();
+  paintAnswer(state.answers[cq.index]);
+  updateProgress(true);
+}
+
+function timeUp(){
+  var cq = currentQuestion();
+  if(state.answers[cq.index]) return;
+  state.answers[cq.index] = { selected: null, correct: false };
+  state.remaining = 0;
+  saveState();
+  paintAnswer(state.answers[cq.index]);
+  updateProgress(true);
+}
+
+function nextQuestion(){
+  if(transitioning) return;
+  var cq = currentQuestion();
+  if(!state.answers[cq.index]) return;       /* must mark first */
+  transitioning = true;
+
+  var card = $("qCard");
+  card.classList.remove("entering");
+  card.classList.add("leaving");             /* old MCQ glides out… */
+
+  setTimeout(function(){                     /* …then the new one glides in */
+    transitioning = false;
+    if(state.current >= TOTAL-1){
+      state.finished = true;
+      saveState();
+      renderResult();
+      return;
+    }
+    state.current += 1;
+    state.remaining = TIME_PER_Q;
+    saveState();
+    renderQuestion(true);
+  }, 330);
+}
+
+/* ================= timer ================= */
+function setTimerDisplay(sec){
+  var n = $("timerNum"), f = $("timerFill");
+  n.textContent = sec + "s";
+  f.style.width = (sec / TIME_PER_Q * 100) + "%";
+  var low = sec <= 10;
+  n.classList.toggle("low", low);
+  f.classList.toggle("low", low);
+}
+function startTimer(){
+  stopTimer();
+  if(typeof state.remaining !== "number" || state.remaining <= 0) state.remaining = TIME_PER_Q;
+  setTimerDisplay(state.remaining);
+  timerId = setInterval(function(){
+    state.remaining -= 1;
+    if(state.remaining <= 0){
+      state.remaining = 0;
+      setTimerDisplay(0);
+      stopTimer();
+      timeUp();
+      return;
+    }
+    setTimerDisplay(state.remaining);
+    saveState();
+  }, 1000);
+}
+function stopTimer(){
+  if(timerId){ clearInterval(timerId); timerId = null; }
+}
+
+/* ================= progress bar (counts answered only) ================= */
+function updateProgress(bump){
+  var done = answeredCount();
+  $("progressFill").style.width = (done / TOTAL * 100) + "%";
+  var ac = $("answeredCount"), ls = $("liveScore");
+  ac.textContent = done;
+  ls.textContent = scoreSoFar();
+  if(bump){
+    [ac, ls].forEach(function(el){
+      el.classList.remove("bump");
+      void el.offsetWidth;
+      el.classList.add("bump");
+    });
+  }
+}
+
+/* ================= result & review of marked MCQs ================= */
+function renderResult(){
+  stopTimer();
+  var sc = scoreSoFar();
+  var pct = Math.round(sc / TOTAL * 100);
+  $("resultTitle").textContent = state.name ? ("Your result, " + state.name) : "Your result";
+  $("scoreMsg").textContent =
+    pct >= 80 ? "Excellent — " + pct + "%! That is MDCAT-level performance. Keep this momentum going." :
+    pct >= 60 ? "Good effort — " + pct + "%. Review the marked MCQs below and the explanations will close the gaps." :
+    pct >= 40 ? "You scored " + pct + "%. Go through every marked MCQ below — each explanation is a mark you can gain next time." :
+                "You scored " + pct + "%. Don't lose heart — study the explanations below carefully and build up topic by topic.";
+
+  /* subject breakdown */
+  var subjects = {};
+  state.order.forEach(function(qi){
+    var s = QUESTIONS[qi].subject;
+    if(!subjects[s]) subjects[s] = {got:0, total:0};
+    subjects[s].total++;
+    if(state.answers[qi] && state.answers[qi].correct) subjects[s].got++;
+  });
+  var bd = $("breakdown");
+  bd.innerHTML = "";
+  Object.keys(subjects).forEach(function(s){
+    var row = document.createElement("div");
+    row.className = "bd-row";
+    row.innerHTML = '<span class="bd-name"></span>' +
+      '<div class="bd-track"><div class="bd-fill"></div></div>' +
+      '<span class="bd-num">' + subjects[s].got + "/" + subjects[s].total + "</span>";
+    row.children[0].textContent = s;
+    bd.appendChild(row);
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        row.querySelector(".bd-fill").style.width =
+          (subjects[s].got / subjects[s].total * 100) + "%";
+      }, 120);
+    });
+  });
+
+  /* review: only this attempt's MCQs, in the order they were seen */
+  var list = $("reviewList");
+  list.innerHTML = "";
+  state.order.forEach(function(qi, pos){
+    var q = QUESTIONS[qi];
+    var ans = state.answers[qi] || {selected:null, correct:false};
+    var item = document.createElement("div");
+    item.className = "review-item";
+    item.style.animationDelay = Math.min(pos * 0.05, 0.6) + "s";
+
+    var status = ans.selected === null
+      ? '<span class="pill no">Not marked (time up)</span>'
+      : ans.correct
+        ? '<span class="pill ok">✓ Correct</span>'
+        : '<span class="pill no">✗ Incorrect</span>';
+
+    var html = '<div class="r-head"><span class="pill">Q' + (pos+1) + '</span>' +
+               '<span class="pill subj"></span>' + status + "</div>" +
+               '<p class="r-q"></p>';
+    item.innerHTML = html;
+    item.querySelector(".pill.subj").textContent = q.subject;
+    item.querySelector(".r-q").textContent = q.q;
+
+    state.optionOrders[qi].forEach(function(origIdx, oPos){
+      var div = document.createElement("div");
+      div.className = "r-opt";
+      var tag = "";
+      if(origIdx === q.answer){ div.classList.add("correct"); tag = '<span class="tag">✓ Correct answer</span>'; }
+      if(ans.selected === origIdx && origIdx !== q.answer){ div.classList.add("wrong"); tag = '<span class="tag">✗ You marked this</span>'; }
+      if(ans.selected === origIdx && origIdx === q.answer){ tag = '<span class="tag">✓ You marked this</span>'; }
+      div.innerHTML = "<b>" + LETTERS[oPos] + ".</b><span></span>" + tag;
+      div.children[1].textContent = q.options[origIdx];
+      item.appendChild(div);
+    });
+
+    var exp = document.createElement("p");
+    exp.className = "r-exp";
+    exp.innerHTML = "<b>Explanation:</b> ";
+    exp.appendChild(document.createTextNode(q.explain));
+    item.appendChild(exp);
+    list.appendChild(item);
+  });
+
+  refreshLeaderboard();
+  saveScoreToLeaderboard();        /* saves once, only if Firebase configured */
+  showScreen("resultScreen");
+
+  /* animated score count-up */
+  var el = $("scoreNum"), start = null;
+  function step(ts){
+    if(!start) start = ts;
+    var p = Math.min((ts - start) / 900, 1);
+    el.textContent = Math.round(sc * (1 - Math.pow(1-p, 3)));
+    if(p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ================= Firebase leaderboard =================
+   Finished scores save to the Realtime Database "leaderboard" node
+   and the top 10 show on home + result. If Firebase is unreachable
+   the quiz itself still works fully in this browser. */
+var fbDb = null;
+var fbLoading = null;
+
+function firebaseConfigured(){
+  return !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL);
+}
+function loadScript(src){
+  return new Promise(function(resolve, reject){
+    var s = document.createElement("script");
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+function initFirebase(){
+  if(fbDb) return Promise.resolve(fbDb);
+  if(fbLoading) return fbLoading;
+  var base = "https://www.gstatic.com/firebasejs/10.12.2/";
+  fbLoading = loadScript(base + "firebase-app-compat.js")
+    .then(function(){ return loadScript(base + "firebase-database-compat.js"); })
+    .then(function(){
+      if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      fbDb = firebase.database();
+      return fbDb;
+    });
+  return fbLoading;
+}
+
+function leaderboardTargets(){
+  return [
+    { list: $("homeLeaderboard"),   note: $("homeLeaderboardNote") },
+    { list: $("resultLeaderboard"), note: $("resultLeaderboardNote") }
+  ];
+}
+function setLeaderboardNote(text){
+  leaderboardTargets().forEach(function(t){ if(t.note) t.note.textContent = text; });
+}
+function renderLeaderboardRows(rows){
+  leaderboardTargets().forEach(function(t){
+    if(!t.list) return;
+    t.list.innerHTML = "";
+    rows.forEach(function(row, i){
+      var div = document.createElement("div");
+      div.className = "lb-row" + (i < 3 ? " top" : "");
+      div.style.animationDelay = (i * 0.06) + "s";
+      var medal = ["🥇","🥈","🥉"][i] || ("#" + (i+1));
+      var when = "";
+      if(row.timestamp){
+        when = new Date(row.timestamp).toLocaleDateString();
+      }
+      div.innerHTML = '<span class="lb-rank"></span>' +
+                      '<span class="lb-name"><span></span><small></small></span>' +
+                      '<span class="lb-score"></span>';
+      div.children[0].textContent = medal;
+      div.children[1].children[0].textContent = row.name || "Student";
+      div.children[1].children[1].textContent = when;
+      div.children[2].textContent = row.score + " / " + (row.total || TOTAL);
+      t.list.appendChild(div);
+    });
+  });
+}
+function refreshLeaderboard(){
+  if(!firebaseConfigured()){
+    renderLeaderboardRows([]);
+    setLeaderboardNote("Leaderboard is not connected yet. The quiz still works fully in this browser.");
+    return;
+  }
+  setLeaderboardNote("Loading top scores…");
+  initFirebase().then(function(db){
+    return db.ref("leaderboard").orderByChild("score").limitToLast(10).once("value");
+  }).then(function(snap){
+    var rows = [];
+    snap.forEach(function(child){ rows.push(child.val()); });
+    rows.sort(function(a, b){
+      return (b.score - a.score) || ((a.timestamp || 0) - (b.timestamp || 0));
+    });
+    renderLeaderboardRows(rows);
+    setLeaderboardNote(rows.length ? "" : "No scores yet — finish the quiz and be the first on the board!");
+  }).catch(function(){
+    setLeaderboardNote("Could not load the leaderboard. Check the Realtime Database rules in Firebase, then reload.");
+  });
+}
+function saveScoreToLeaderboard(){
+  if(!firebaseConfigured() || !state || !state.finished || state.leaderboardSaved){
+    return Promise.resolve(false);
+  }
+  return initFirebase().then(function(db){
+    return db.ref("leaderboard").push({
+      name: (state.name || "Student").slice(0, 40),
+      score: scoreSoFar(),
+      total: TOTAL,
+      percent: Math.round(scoreSoFar() / TOTAL * 100),
+      timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
+  }).then(function(){
+    state.leaderboardSaved = true;   /* never save the same attempt twice */
+    saveState();
+    refreshLeaderboard();
+    return true;
+  }).catch(function(){
+    return false;                    /* stays unsaved; retried next visit */
+  });
+}
+
+/* ================= download this HTML file ================= */
+function downloadHtml(){
+  var blob = new Blob([SOURCE_HTML], {type:"text/html"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "mdcat-and-board-quiz.html";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+}
+
+/* ================= wiring ================= */
+$("startBtn").addEventListener("click", function(){
+  if(state) return;               /* one attempt only — no restart anywhere */
+  startAttempt();
+});
+$("nameInput").addEventListener("keydown", function(e){
+  if(e.key === "Enter" && !state) startAttempt();
+});
+$("continueBtn").addEventListener("click", function(){
+  if(state && !state.finished) openQuiz();
+});
+$("checkMarkedBtn").addEventListener("click", function(){
+  if(state && state.finished) renderResult();
+});
+$("nextBtn").addEventListener("click", nextQuestion);
+$("quizHomeBtn").addEventListener("click", function(){
+  stopTimer();
+  saveState();
+  renderHome();                   /* home first, with Continue button */
+});
+$("resultHomeBtn").addEventListener("click", renderHome);
+$("downloadBtn").addEventListener("click", downloadHtml);
+$("downloadBtn2").addEventListener("click", downloadHtml);
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden && state && !state.finished) saveState();
+});
+
+/* ================= boot: always land on home first ================= */
+renderHome();
+window.addEventListener("load", function(){
+  setTimeout(function(){ $("loader").classList.add("done"); }, 850);
+});
+setTimeout(function(){ $("loader").classList.add("done"); }, 2200); /* safety */
+</script>
+</body>
+</html>
