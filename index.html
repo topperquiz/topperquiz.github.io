@@ -354,12 +354,6 @@
     </div>
 
     <div class="box">
-      <h2>Take this quiz anywhere</h2>
-      <p>Download this quiz as a single HTML file. It works offline in any browser — just open the file and start. Each browser still gets only one attempt.</p>
-      <button class="btn amber wide" id="downloadBtn" type="button">⬇ Download HTML file</button>
-    </div>
-
-    <div class="box">
       <h2>🏆 Leaderboard</h2>
       <div class="lb-list" id="homeLeaderboard"></div>
       <p class="lb-note" id="homeLeaderboardNote"></p>
@@ -425,7 +419,6 @@
 
     <div class="actions">
       <button class="btn ghost" id="resultHomeBtn" type="button">← Back to home</button>
-      <button class="btn amber" id="downloadBtn2" type="button">⬇ Download HTML file</button>
     </div>
   </section>
 
@@ -464,10 +457,6 @@ var FIREBASE_CONFIG = {
   appId: "1:363045358429:web:130ea6fab71c9ad817b6b4",
   measurementId: "G-8ZJCLK3PG3"
 };
-
-/* Capture a clean copy of this file before anything changes, so the
-   "Download HTML file" button can hand back the exact standalone quiz. */
-var SOURCE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
 
 /* ================= question bank ================= */
 var QUESTIONS = [
@@ -1134,19 +1123,6 @@ function saveScoreToLeaderboard(){
   });
 }
 
-/* ================= download this HTML file ================= */
-function downloadHtml(){
-  var blob = new Blob([SOURCE_HTML], {type:"text/html"});
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement("a");
-  a.href = url;
-  a.download = "mdcat-and-board-quiz.html";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
-}
-
 /* ================= wiring ================= */
 $("startBtn").addEventListener("click", function(){
   if(state) return;               /* one attempt only — no restart anywhere */
@@ -1168,8 +1144,6 @@ $("quizHomeBtn").addEventListener("click", function(){
   renderHome();                   /* home first, with Continue button */
 });
 $("resultHomeBtn").addEventListener("click", renderHome);
-$("downloadBtn").addEventListener("click", downloadHtml);
-$("downloadBtn2").addEventListener("click", downloadHtml);
 document.addEventListener("visibilitychange", function(){
   if(document.hidden && state && !state.finished) saveState();
 });
