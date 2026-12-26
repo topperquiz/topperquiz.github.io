@@ -367,12 +367,11 @@
   /* replies nested under their review */
   .vr-actions{margin-top:20px}
   .reply-toggle{
-    position:relative;overflow:hidden;border:2px solid var(--teal);background:#fff;color:var(--teal-dark);
-    font-weight:700;border-radius:8px;padding:11px 18px;min-height:46px;font-size:.9rem;
-    transition:background .2s ease,transform .15s ease;
+    border:none;background:none;color:var(--teal-dark);
+    font-weight:700;padding:6px 2px;font-size:.92rem;text-decoration:underline;
+    text-underline-offset:3px;
   }
-  .reply-toggle:hover{background:var(--teal-soft)}
-  .reply-toggle:active{transform:scale(.97)}
+  .reply-toggle:hover{color:var(--teal)}
   .reply-list{display:grid;gap:13px;margin:20px 0 0 16px;padding-left:18px;border-left:3px solid var(--teal-soft)}
   .reply-list:empty{display:none}
   .reply-item{
@@ -1094,13 +1093,13 @@ if(state){
 
 /* ================= ripple where the click happens ================= */
 document.addEventListener("pointerdown", function(e){
-  var el = e.target.closest ? e.target.closest(".btn, .option, .star-btn, .faq-q, .reply-toggle") : null;
+  var el = e.target.closest ? e.target.closest(".btn, .option, .star-btn, .faq-q") : null;
   if(!el || el.classList.contains("locked")) return;
   var rect = el.getBoundingClientRect();
   var size = Math.max(rect.width, rect.height) * 2.2;
   var r = document.createElement("span");
   r.className = "ripple" + (el.classList.contains("ghost") || el.classList.contains("option") ||
-    el.classList.contains("star-btn") || el.classList.contains("faq-q") || el.classList.contains("reply-toggle") ? " dark" : "");
+    el.classList.contains("star-btn") || el.classList.contains("faq-q") ? " dark" : "");
   r.style.width = r.style.height = size + "px";
   r.style.left = (e.clientX - rect.left) + "px";
   r.style.top  = (e.clientY - rect.top) + "px";
@@ -1759,7 +1758,7 @@ function renderReviews(rows){
     toggle.setAttribute("aria-expanded", "false");
     function paintToggle(){
       var n = replyList.children.length;
-      toggle.textContent = "↩ Reply" + (n ? " (" + n + ")" : "");
+      toggle.textContent = "Reply" + (n ? " (" + n + ")" : "");
     }
     paintToggle();
     actions.appendChild(toggle);
