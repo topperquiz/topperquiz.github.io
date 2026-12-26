@@ -293,12 +293,13 @@
   .lb-note{color:var(--muted);line-height:1.55;font-size:.93rem}
 
   /* ---------- reviews & visitor questions ---------- */
-  /* Post-a-review form in its own box, then the posted reviews in a
-     separate box noticeably below it, so the two never look mixed up */
+  /* Posted reviews in their own box on top, then the post-a-review form
+     in a separate box noticeably below it, so the two never look mixed up */
   .box.reviews-list-box{
-    margin-top:38px;border-color:var(--amber);
+    border-color:var(--amber);
     background:linear-gradient(180deg,#fffaf0,#fff);
   }
+  #reviewsBox{margin-top:38px}
   .reviews-list-box .lb-note{margin-top:12px}
   .reviews-summary{
     margin-top:14px;border:2px solid var(--amber);background:var(--amber-soft);
@@ -522,10 +523,19 @@
       <p class="lb-note" id="homeLeaderboardNote"></p>
     </div>
 
-    <!-- ===== POST A REVIEW: the form, in its own box ===== -->
+    <!-- ===== REVIEWS FROM STUDENTS: separate box, above the form ===== -->
+    <div class="box reviews-list-box" id="reviewsListBox">
+      <h2>⭐ Reviews from students</h2>
+      <p>What students said about the quiz — tap <b>Reply</b> on any review to respond to it.</p>
+      <div class="reviews-summary hidden" id="reviewsSummary"></div>
+      <div class="review-list" id="reviewsList"></div>
+      <p class="lb-note" id="reviewsNote">Loading reviews…</p>
+    </div>
+
+    <!-- ===== POST A REVIEW: the form, in its own box below the reviews ===== -->
     <div class="box highlight" id="reviewsBox">
       <h2>✍️ Post a review</h2>
-      <p>Tried the quiz? Share your experience below — your review will appear in the <b>Reviews from students</b> section underneath, where anyone can also reply to it.</p>
+      <p>Tried the quiz? Share your experience below — your review will appear in the <b>Reviews from students</b> section above, where anyone can also reply to it.</p>
 
       <label class="field" for="reviewName">Your name</label>
       <input type="text" id="reviewName" placeholder="e.g. Fatima" autocomplete="name" maxlength="40" />
@@ -545,15 +555,6 @@
       <span class="char-count" id="reviewCharCount">0 / 280</span>
       <button class="btn amber wide" id="submitReviewBtn" type="button">Post my review ⭐</button>
       <p class="form-note hidden" id="reviewStatus" aria-live="polite"></p>
-    </div>
-
-    <!-- ===== REVIEWS FROM STUDENTS: separate box, below the form ===== -->
-    <div class="box reviews-list-box" id="reviewsListBox">
-      <h2>⭐ Reviews from students</h2>
-      <p>What students said about the quiz — tap <b>Reply</b> on any review to respond to it.</p>
-      <div class="reviews-summary hidden" id="reviewsSummary"></div>
-      <div class="review-list" id="reviewsList"></div>
-      <p class="lb-note" id="reviewsNote">Loading reviews…</p>
     </div>
 
     <!-- ================= VISITOR QUESTIONS ================= -->
