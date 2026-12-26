@@ -535,20 +535,33 @@
   /* ---------- scroll reveal ----------
      As the user scrolls down, each section/box (and items inside them)
      fades in and slides up smoothly when it enters the viewport.
-     Content is visible by default: .reveal-init only marks an element
-     for watching (and cancels its load-time riseIn), and the fade/slide
-     animation runs once, when the observer sees it enter. So if JS or
-     the observer fails, everything simply stays visible as normal, and
-     controls in sections below the fold are never left invisible. */
-  .reveal-init{animation:none;will-change:opacity,transform}
+     The hidden starting state (.reveal-init) is added by JS only, so
+     with no JS — or if the observer fails — everything simply stays
+     visible as normal. A prepared element starts fully transparent,
+     shifted down and very slightly scaled down; when it enters the
+     viewport JS adds .revealed and it transitions (not keyframes, so
+     there is no visible-then-gone pop) to fully opaque in place over
+     about a second with a soft ease-out. Elements entering together
+     are staggered via --reveal-delay. */
+  .reveal-init{
+    animation:none;
+    opacity:0;
+    transform:translate3d(0,38px,0) scale(.985);
+    transition:opacity 1s cubic-bezier(.22,1,.36,1),
+               transform 1.05s cubic-bezier(.22,1,.36,1);
+    transition-delay:var(--reveal-delay,0ms);
+    will-change:opacity,transform;
+  }
   .reveal-init.revealed{
-    animation:revealIn .8s cubic-bezier(.22,.9,.3,1) both;
-    animation-delay:var(--reveal-delay,0ms);
+    opacity:1;
+    transform:translate3d(0,0,0) scale(1);
   }
-  @keyframes revealIn{
-    from{opacity:0;transform:translateY(34px)}
-    to{opacity:1;transform:translateY(0)}
-  }
+  /* once the reveal has finished, drop the compositing hint and the
+     stagger delay so later interactions respond instantly */
+  .reveal-init.reveal-done{will-change:auto;transition-delay:0ms}
+  /* keyboard focus landing inside a not-yet-revealed box shows it at
+     once, so a focused control is never left invisible mid-fade */
+  .reveal-init.reveal-instant{transition:none}
   /* FAQ rows reveal as a whole; stop their children replaying the
      load-time slide-in animations on top of it */
   .faq-item.reveal-init .faq-q,.faq-item.reveal-init .faq-a{animation:none}
@@ -2165,24 +2178,45 @@ $("questionText").addEventListener("input", function(){
 
 /* ================= scroll reveal =================
    Things appear smoothly as the user moves down the website: each
-   section/box fades in and slides up when it enters the viewport, and
-   items inside (feature rectangles, leaderboard rows, student reviews,
-   FAQ rows, marked-MCQ review items) do the same. Elements entering
-   together are staggered slightly. Content is visible by default —
-   elements are only marked for watching here, and only when
-   IntersectionObserver exists and reduced motion is not preferred;
-   the fade/slide animation runs when an element enters the viewport,
-   so nothing can stay hidden if the observer fails. */
+   section/box starts transparent, shifted down and slightly scaled
+   down, then fades/slides into place over about a second when it
+   enters the viewport; items inside (feature rectangles, leaderboard
+   rows, student reviews, FAQ rows, marked-MCQ review items) do the
+   same. Elements entering together are staggered slightly.
+   The hidden starting class is added here, by JS only, and only when
+   IntersectionObserver exists and reduced motion is not preferred —
+   so with no JS everything stays visible as normal, and if the
+   observer fails everything is revealed at once rather than hidden. */
 (function(){
   if(!("IntersectionObserver" in window)) return;
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  var pending = [];
+  var pending = [];   /* prepared elements waiting for the observer */
+  var waiting = [];   /* prepared elements not yet revealed */
   var observer = null;
+  var started = false;
+
+  function reveal(el, delayMs){
+    if(el.dataset.revealing) return;   /* observer + scroll check can both fire */
+    el.dataset.revealing = "1";
+    var i = waiting.indexOf(el);
+    if(i !== -1) waiting.splice(i, 1);
+    if(observer) observer.unobserve(el);
+    el.style.setProperty("--reveal-delay", delayMs + "ms");
+    /* next frame, so the browser has painted the hidden starting
+       state and the transition to .revealed actually plays */
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        el.classList.add("revealed");
+        setTimeout(function(){ el.classList.add("reveal-done"); }, delayMs + 1150);
+      });
+    });
+  }
 
   function prepare(el){
     if(!el || el.nodeType !== 1 || el.classList.contains("reveal-init")) return;
     el.classList.add("reveal-init");
+    waiting.push(el);
     if(observer) observer.observe(el);
     else pending.push(el);
   }
@@ -2211,9 +2245,48 @@ $("questionText").addEventListener("input", function(){
     }).observe(document.body, {childList:true, subtree:true});
   }
 
-  /* start observing after a short beat so the pieces already on screen
-     animate in as the loading overlay fades, instead of behind it */
-  setTimeout(function(){
+  /* Belt and braces alongside the observer: on scroll/resize, reveal
+     anything whose top has crossed into the lower part of the
+     viewport, so nothing on screen can ever be left invisible. */
+  var ticking = false;
+  function checkVisible(){
+    if(ticking || !started) return;
+    ticking = true;
+    requestAnimationFrame(function(){
+      ticking = false;
+      var limit = window.innerHeight * 0.88;
+      var batch = 0;
+      waiting.slice().forEach(function(el){
+        var r = el.getBoundingClientRect();
+        if(r.height > 0 && r.top < limit && r.bottom > 0){
+          reveal(el, Math.min(batch * 80, 320));
+          batch++;
+        }
+      });
+    });
+  }
+  window.addEventListener("scroll", checkVisible, {passive:true});
+  window.addEventListener("resize", checkVisible);
+
+  /* Tabbing to a control inside a box that has not revealed yet
+     (browser scrolls it into view) shows that box instantly */
+  document.addEventListener("focusin", function(e){
+    var el = e.target && e.target.closest
+      ? e.target.closest(".reveal-init:not(.revealed)") : null;
+    while(el){
+      el.dataset.revealing = "1";
+      var i = waiting.indexOf(el);
+      if(i !== -1) waiting.splice(i, 1);
+      if(observer) observer.unobserve(el);
+      el.classList.add("reveal-instant", "revealed", "reveal-done");
+      el = el.parentElement && el.parentElement.closest
+        ? el.parentElement.closest(".reveal-init:not(.revealed)") : null;
+    }
+  });
+
+  function startObserving(){
+    if(started) return;
+    started = true;
     try{
       observer = new IntersectionObserver(function(entries){
         var batch = 0;
@@ -2221,21 +2294,38 @@ $("questionText").addEventListener("input", function(){
           if(!entry.isIntersecting) return;
           /* stagger only elements entering together (e.g. the 4 feature
              rectangles); a lone box scrolling into view starts at once */
-          entry.target.style.setProperty("--reveal-delay", Math.min(batch * 90, 360) + "ms");
+          reveal(entry.target, Math.min(batch * 80, 320));
           batch++;
-          entry.target.classList.add("revealed");
-          observer.unobserve(entry.target);
         });
-      }, {threshold:0, rootMargin:"0px 0px -48px 0px"});
+      /* trigger once the element's top is inside the bottom ~12% of
+         the viewport — clearly entering, not yet fully in view */
+      }, {threshold:0, rootMargin:"0px 0px -12% 0px"});
       pending.forEach(function(el){ observer.observe(el); });
       pending = [];
+      checkVisible();
     }catch(e){
       /* observer failed: show everything rather than hide content */
-      document.querySelectorAll(".reveal-init").forEach(function(el){
-        el.classList.add("revealed");
-      });
+      waiting.slice().forEach(function(el){ reveal(el, 0); });
     }
-  }, 650);
+  }
+
+  /* Start observing as the loading overlay fades, so the pieces
+     already on screen visibly fade in instead of animating unseen
+     behind the loader. Fallback timer covers a loader that never
+     signals (its own safety dismissal is at 2200ms). */
+  var loader = document.getElementById("loader");
+  if(loader && !loader.classList.contains("done") && "MutationObserver" in window){
+    var loaderWatch = new MutationObserver(function(){
+      if(loader.classList.contains("done")){
+        loaderWatch.disconnect();
+        startObserving();
+      }
+    });
+    loaderWatch.observe(loader, {attributes:true, attributeFilter:["class"]});
+    setTimeout(startObserving, 2600);
+  }else{
+    setTimeout(startObserving, 60);
+  }
 })();
 
 /* ================= boot: always land on home first ================= */
