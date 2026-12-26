@@ -34,7 +34,7 @@
   }
   button,input,textarea{font:inherit}
   button{touch-action:manipulation;cursor:pointer}
-  .wrap{max-width:780px;margin:0 auto;padding:22px 16px 48px}
+  .wrap{max-width:800px;margin:0 auto;padding:36px 20px 76px}
 
   /* ---------- loading animation ---------- */
   #loader{
@@ -66,18 +66,30 @@
   .load-text{color:var(--muted);font-weight:600;letter-spacing:.04em;font-size:.92rem}
 
   /* ---------- header ---------- */
-  header.top{text-align:center;padding:14px 6px 6px;animation:riseIn .6s ease both}
+  /* One big rectangular background panel behind the whole top block:
+     the MDCAT • BOARD badge, the title, the intro text and the
+     4 feature rectangles all sit inside it */
+  .top-panel{
+    border:2px solid var(--navy);border-radius:12px;
+    background:linear-gradient(180deg,#eef4f9,#fbfdfe);
+    box-shadow:var(--shadow);padding:38px 32px 40px;
+    animation:riseIn .6s ease both;
+  }
+  header.top{text-align:center;padding:4px 6px 6px;animation:riseIn .6s ease both}
   .badge{
     display:inline-block;background:var(--navy);color:#fff;font-weight:700;
     font-size:.78rem;letter-spacing:.14em;padding:7px 14px;border-radius:6px;
   }
-  h1{margin:14px 0 6px;font-size:clamp(1.7rem,5.4vw,2.5rem);line-height:1.12;color:var(--navy)}
+  h1{margin:22px 0 14px;font-size:clamp(1.7rem,5.4vw,2.5rem);line-height:1.12;color:var(--navy)}
   h1 .accent{color:var(--teal)}
-  .sub{margin:0 auto;color:var(--muted);max-width:520px;line-height:1.55}
-  /* compact header while attempting / viewing result, so the MCQ sits higher */
-  body.compact header.top{padding-top:4px}
+  .sub{margin:0 auto;color:var(--muted);max-width:540px;line-height:1.75}
+  /* compact header while attempting / viewing result, so the MCQ sits higher:
+     the panel shrinks to just the title and the 4 rectangles hide */
+  body.compact .top-panel{padding:18px 22px}
+  body.compact header.top{padding-top:0}
   body.compact h1{font-size:1.45rem;margin:10px 0 0}
   body.compact .sub{display:none}
+  body.compact .feature-grid{display:none}
 
   /* ---------- screens & boxes ---------- */
   .screen{display:none}
@@ -86,22 +98,22 @@
   @keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
   .box{
     border:2px solid var(--line);border-radius:12px;background:#fff;
-    box-shadow:var(--shadow-sm);padding:20px;margin-top:18px;
+    box-shadow:var(--shadow-sm);padding:32px 30px;margin-top:38px;
     animation:riseIn .55s ease both;
   }
   .box.highlight{border-color:var(--teal);background:linear-gradient(180deg,#f4fbfb,#fff);box-shadow:var(--shadow)}
-  .box h2{margin:0 0 8px;font-size:1.22rem;color:var(--navy)}
-  .box p{margin:0;color:var(--muted);line-height:1.55}
+  .box h2{margin:0 0 16px;font-size:1.22rem;color:var(--navy)}
+  .box p{margin:0;color:var(--muted);line-height:1.75}
 
   /* the 4 highlighted feature rectangles at the top of the home page:
      one row of four on wider screens, a tidy 2 × 2 grid on phones */
-  .feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
+  .feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:34px}
   @media(min-width:620px){.feature-grid{grid-template-columns:repeat(4,1fr)}}
   .feature{
     --feature-accent:var(--teal);--feature-soft:var(--teal-soft);
     border:2px solid var(--feature-accent);border-radius:10px;background:var(--feature-soft);
-    padding:18px 12px;min-height:104px;text-align:center;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;
+    padding:28px 16px;min-height:128px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;
     font-weight:800;font-size:1rem;line-height:1.35;color:var(--navy);
     animation:riseIn .55s ease both;transition:transform .25s ease,box-shadow .25s ease;
   }
@@ -113,36 +125,36 @@
   .feature:nth-child(3){--feature-accent:var(--navy);--feature-soft:#e8f0f7}
   .feature:nth-child(4){--feature-accent:var(--green);--feature-soft:var(--green-soft)}
 
-  label.field{display:block;margin-top:16px;font-weight:700;color:var(--navy);font-size:.92rem}
+  label.field{display:block;margin-top:26px;font-weight:700;color:var(--navy);font-size:.92rem}
   input[type="text"]{
-    width:100%;margin-top:8px;padding:14px;border:2px solid var(--line);border-radius:10px;
+    width:100%;margin-top:11px;padding:17px;border:2px solid var(--line);border-radius:10px;
     font-size:1rem;background:#fbfdff;transition:border-color .25s ease,box-shadow .25s ease;
   }
   input[type="text"]:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px var(--teal-soft)}
   textarea{
-    width:100%;margin-top:8px;padding:14px;border:2px solid var(--line);border-radius:10px;
-    font-size:1rem;background:#fbfdff;resize:vertical;min-height:84px;line-height:1.5;
+    width:100%;margin-top:11px;padding:17px;border:2px solid var(--line);border-radius:10px;
+    font-size:1rem;background:#fbfdff;resize:vertical;min-height:104px;line-height:1.65;
     transition:border-color .25s ease,box-shadow .25s ease;
   }
   textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px var(--teal-soft)}
-  .char-count{display:block;text-align:right;color:var(--muted);font-size:.78rem;font-weight:600;margin-top:5px}
+  .char-count{display:block;text-align:right;color:var(--muted);font-size:.78rem;font-weight:600;margin-top:9px}
 
   /* ---------- buttons + click ripple ---------- */
   .btn{
     position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;
     border:2px solid var(--teal);border-radius:10px;background:var(--teal);color:#fff;
-    font-weight:700;font-size:1.02rem;padding:14px 22px;min-height:52px;
+    font-weight:700;font-size:1.02rem;padding:17px 28px;min-height:58px;
     transition:transform .15s ease,background .25s ease,box-shadow .25s ease;
     box-shadow:0 8px 20px rgba(14,124,134,.25);
   }
   .btn:hover{background:var(--teal-dark)}
   .btn:active{transform:scale(.97)}
-  .btn.wide{width:100%;margin-top:16px}
+  .btn.wide{width:100%;margin-top:26px}
   .btn.ghost{background:#fff;color:var(--navy);border-color:var(--line);box-shadow:none}
   .btn.ghost:hover{border-color:var(--teal);color:var(--teal-dark);background:var(--teal-soft)}
   .btn.amber{background:var(--amber);border-color:var(--amber);color:#3a2700;box-shadow:0 8px 20px rgba(242,160,7,.3)}
   .btn.amber:hover{background:#d98e06}
-  .btn.small{min-height:44px;padding:10px 16px;font-size:.94rem}
+  .btn.small{min-height:48px;padding:12px 20px;font-size:.94rem}
   .btn:disabled{opacity:.65;cursor:wait}
   .ripple{
     position:absolute;border-radius:50%;pointer-events:none;
@@ -152,22 +164,22 @@
   .ripple.dark{background:rgba(14,124,134,.28)}
   @keyframes rippleGo{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
 
-  .stat-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .stat-row{display:flex;flex-wrap:wrap;gap:16px;margin-top:24px}
   .stat{
     flex:1 1 120px;border:2px solid var(--line);border-radius:10px;background:#f7fafc;
-    padding:12px;text-align:center;
+    padding:20px 14px;text-align:center;
   }
   .stat b{display:block;font-size:1.3rem;color:var(--navy)}
   .stat span{font-size:.8rem;color:var(--muted);font-weight:600}
 
   /* ---------- quiz ---------- */
-  .quiz-top{display:flex;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .quiz-top{display:flex;align-items:center;gap:16px;margin-top:30px;flex-wrap:wrap}
   .subject-chip{
     background:var(--teal-soft);border:2px solid var(--teal);color:var(--teal-dark);
     font-weight:700;border-radius:6px;padding:7px 12px;font-size:.88rem;
   }
   .q-count{margin-left:auto;font-weight:700;color:var(--navy)}
-  .timer-row{display:flex;align-items:center;gap:12px;margin-top:14px}
+  .timer-row{display:flex;align-items:center;gap:18px;margin-top:24px}
   .timer-num{
     min-width:64px;text-align:center;font-weight:800;font-size:1.05rem;color:var(--navy);
     border:2px solid var(--line);border-radius:8px;padding:7px 8px;background:#f7fafc;
@@ -181,20 +193,20 @@
 
   #qCard{
     border:2px solid var(--teal);border-radius:14px;background:#fff;box-shadow:var(--shadow);
-    padding:22px;margin-top:16px;will-change:transform,opacity;
+    padding:32px;margin-top:26px;will-change:transform,opacity;
   }
   #qCard.entering{animation:cardIn .55s cubic-bezier(.22,.9,.3,1) both}
   #qCard.leaving{animation:cardOut .32s ease both}
   @keyframes cardIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
   @keyframes cardOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-22px)}}
-  .q-text{font-size:1.18rem;font-weight:700;line-height:1.5;color:var(--ink);margin:0 0 18px}
+  .q-text{font-size:1.18rem;font-weight:700;line-height:1.65;color:var(--ink);margin:0 0 28px}
 
-  .options{display:grid;gap:12px}
+  .options{display:grid;gap:18px}
   .option{
     position:relative;overflow:hidden;text-align:left;width:100%;
-    display:flex;align-items:center;gap:12px;
+    display:flex;align-items:center;gap:16px;
     border:2px solid var(--line);border-radius:10px;background:#fbfdff;
-    padding:15px 16px;font-size:1rem;line-height:1.45;color:var(--ink);min-height:56px;
+    padding:19px 20px;font-size:1rem;line-height:1.55;color:var(--ink);min-height:66px;
     transition:border-color .25s ease,background .25s ease,transform .15s ease,box-shadow .25s ease;
     animation:optionIn .5s cubic-bezier(.22,.9,.3,1) both;
   }
@@ -218,19 +230,19 @@
   .option.wrong .mark{color:var(--red)}
 
   .explain{
-    display:none;margin-top:16px;border:2px solid var(--amber);background:var(--amber-soft);
-    border-radius:10px;padding:15px 16px;line-height:1.6;
+    display:none;margin-top:26px;border:2px solid var(--amber);background:var(--amber-soft);
+    border-radius:10px;padding:21px 22px;line-height:1.75;
   }
   .explain.show{display:block;animation:explainIn .5s cubic-bezier(.22,.9,.3,1) both}
   @keyframes explainIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
   .explain b{color:var(--navy)}
-  .verdict{font-weight:800;margin-bottom:4px}
+  .verdict{font-weight:800;margin-bottom:10px}
   .verdict.ok{color:var(--green)}
   .verdict.no{color:var(--red)}
   #nextBtn{display:none}
   #nextBtn.show{display:inline-flex;animation:explainIn .45s ease both}
 
-  .progress-wrap{margin-top:18px}
+  .progress-wrap{margin-top:30px}
   .progress-track{
     height:20px;border:2px solid var(--navy);border-radius:8px;overflow:hidden;background:#eef4f9;
   }
@@ -240,7 +252,7 @@
     transition:width .65s cubic-bezier(.22,.9,.3,1);
   }
   .progress-text{
-    display:flex;justify-content:space-between;margin-top:8px;
+    display:flex;justify-content:space-between;margin-top:14px;
     font-weight:700;color:var(--navy);font-size:.92rem;
   }
   .progress-text .pop{display:inline-block}
@@ -251,39 +263,39 @@
   .score-box{text-align:center;border-color:var(--amber);background:linear-gradient(180deg,var(--amber-soft),#fff)}
   .score-big{font-size:clamp(2.6rem,9vw,3.6rem);font-weight:800;color:var(--navy);line-height:1.05}
   .score-big small{font-size:1.3rem;color:var(--muted);font-weight:700}
-  .score-msg{color:var(--muted);margin-top:6px;line-height:1.55}
-  .breakdown{display:grid;gap:12px;margin-top:6px}
-  .bd-row{display:grid;grid-template-columns:110px 1fr 52px;align-items:center;gap:12px}
+  .score-msg{color:var(--muted);margin-top:14px;line-height:1.7}
+  .breakdown{display:grid;gap:20px;margin-top:18px}
+  .bd-row{display:grid;grid-template-columns:110px 1fr 52px;align-items:center;gap:18px}
   .bd-row .bd-name{font-weight:700;color:var(--navy);font-size:.92rem}
   .bd-track{height:14px;border:2px solid var(--line);border-radius:7px;overflow:hidden;background:#f4f8fb}
   .bd-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),#35b6c2);border-radius:5px;transition:width .9s cubic-bezier(.22,.9,.3,1)}
   .bd-num{text-align:right;font-weight:800;color:var(--teal-dark)}
 
   .review-item{
-    border:2px solid var(--line);border-radius:12px;padding:18px;margin-top:14px;background:#fff;
+    border:2px solid var(--line);border-radius:12px;padding:26px;margin-top:24px;background:#fff;
     animation:riseIn .5s ease both;
   }
-  .review-item .r-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-  .r-q{font-weight:700;line-height:1.5;margin:0 0 12px}
+  .review-item .r-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+  .r-q{font-weight:700;line-height:1.65;margin:0 0 20px}
   .r-opt{
-    border:2px solid var(--line);border-radius:8px;padding:10px 13px;margin-top:8px;
-    display:flex;gap:10px;align-items:center;line-height:1.45;background:#fbfdff;
+    border:2px solid var(--line);border-radius:8px;padding:15px 17px;margin-top:13px;
+    display:flex;gap:13px;align-items:center;line-height:1.55;background:#fbfdff;
   }
   .r-opt.correct{border-color:var(--green);background:var(--green-soft)}
   .r-opt.wrong{border-color:var(--red);background:var(--red-soft)}
   .r-opt .tag{margin-left:auto;font-size:.78rem;font-weight:800;white-space:nowrap}
   .r-opt.correct .tag{color:var(--green)}
   .r-opt.wrong .tag{color:var(--red)}
-  .r-exp{margin-top:12px;color:var(--muted);line-height:1.6;font-size:.95rem}
+  .r-exp{margin-top:20px;color:var(--muted);line-height:1.75;font-size:.95rem}
   .pill{font-size:.78rem;font-weight:800;border-radius:6px;padding:5px 9px;border:2px solid var(--line);color:var(--navy);background:#f7fafc}
   .pill.ok{border-color:var(--green);color:var(--green);background:var(--green-soft)}
   .pill.no{border-color:var(--red);color:var(--red);background:var(--red-soft)}
   .pill.subj{border-color:var(--teal);color:var(--teal-dark);background:var(--teal-soft)}
 
-  .lb-list{display:grid;gap:8px;margin-top:6px}
+  .lb-list{display:grid;gap:14px;margin-top:20px}
   .lb-row{
-    display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;
-    border:2px solid var(--line);border-radius:10px;padding:11px 14px;background:#fbfdff;
+    display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:16px;
+    border:2px solid var(--line);border-radius:10px;padding:17px 20px;background:#fbfdff;
     animation:riseIn .45s ease both;
   }
   .lb-row.top{border-color:var(--amber);background:var(--amber-soft)}
@@ -294,7 +306,7 @@
   .lb-score{font-weight:800;color:var(--teal-dark)}
   .lb-score .lb-pct{color:var(--navy)}
   .lb-time{display:block;font-weight:600;color:var(--muted);font-size:.78rem;margin-top:2px}
-  .lb-note{color:var(--muted);line-height:1.55;font-size:.93rem}
+  .lb-note{color:var(--muted);line-height:1.7;font-size:.93rem;margin-top:18px}
 
   /* ---------- reviews & visitor questions ---------- */
   /* Posted reviews in their own box on top, then the post-a-review form
@@ -303,19 +315,19 @@
     border-color:var(--amber);
     background:linear-gradient(180deg,#fffaf0,#fff);
   }
-  #reviewsBox{margin-top:38px}
-  .reviews-list-box .lb-note{margin-top:12px}
+  #reviewsBox{margin-top:56px}
+  .reviews-list-box .lb-note{margin-top:20px}
   .reviews-summary{
-    margin-top:14px;border:2px solid var(--amber);background:var(--amber-soft);
-    border-radius:10px;padding:12px 14px;font-weight:700;color:var(--navy);text-align:center;
+    margin-top:24px;border:2px solid var(--amber);background:var(--amber-soft);
+    border-radius:10px;padding:19px 20px;font-weight:700;color:var(--navy);text-align:center;
   }
   .reviews-summary .sum-stars{color:var(--amber);letter-spacing:.12em}
-  .review-list{display:grid;gap:10px;margin-top:14px}
+  .review-list{display:grid;gap:18px;margin-top:24px}
   .visitor-review{
-    border:2px solid var(--line);border-radius:12px;padding:16px;background:#fff;
+    border:2px solid var(--line);border-radius:12px;padding:24px;background:#fff;
     box-shadow:var(--shadow-sm);animation:riseIn .45s ease both;
   }
-  .visitor-review .vr-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .visitor-review .vr-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .vr-avatar{
     flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
     background:var(--navy);color:#fff;font-weight:800;font-size:1rem;
@@ -327,40 +339,40 @@
     border:1.5px solid var(--teal);border-radius:999px;padding:3px 10px;
     font-size:.78rem;font-weight:700;white-space:nowrap;
   }
-  .vr-text{margin-top:10px;color:var(--ink);line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+  .vr-text{margin-top:17px;color:var(--ink);line-height:1.75;overflow-wrap:anywhere;white-space:pre-wrap}
   /* replies nested under their review */
-  .vr-actions{margin-top:12px}
+  .vr-actions{margin-top:20px}
   .reply-toggle{
     position:relative;overflow:hidden;border:2px solid var(--teal);background:#fff;color:var(--teal-dark);
-    font-weight:700;border-radius:8px;padding:8px 14px;min-height:40px;font-size:.9rem;
+    font-weight:700;border-radius:8px;padding:11px 18px;min-height:46px;font-size:.9rem;
     transition:background .2s ease,transform .15s ease;
   }
   .reply-toggle:hover{background:var(--teal-soft)}
   .reply-toggle:active{transform:scale(.97)}
-  .reply-list{display:grid;gap:8px;margin:12px 0 0 14px;padding-left:14px;border-left:3px solid var(--teal-soft)}
+  .reply-list{display:grid;gap:13px;margin:20px 0 0 16px;padding-left:18px;border-left:3px solid var(--teal-soft)}
   .reply-list:empty{display:none}
   .reply-item{
-    border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#f7fafc;
+    border:1.5px solid var(--line);border-radius:10px;padding:16px 18px;background:#f7fafc;
     animation:riseIn .4s ease both;
   }
-  .reply-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .reply-head{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
   .reply-avatar{
     flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
     background:var(--teal);color:#fff;font-weight:800;font-size:.8rem;
   }
   .reply-name{font-weight:800;color:var(--navy);font-size:.92rem;overflow-wrap:anywhere}
   .reply-sent{margin-left:auto;color:var(--muted);font-size:.76rem;font-weight:700;white-space:nowrap}
-  .reply-text{margin-top:6px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap;font-size:.95rem}
+  .reply-text{margin-top:11px;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap;font-size:.95rem}
   .reply-form{
-    margin:12px 0 0 14px;padding:14px;border:2px dashed var(--teal);border-radius:10px;background:#f4fbfb;
+    margin:20px 0 0 16px;padding:22px;border:2px dashed var(--teal);border-radius:10px;background:#f4fbfb;
     animation:riseIn .35s ease both;
   }
   .reply-form label.field{margin-top:0}
   .reply-form label.field + input,.reply-form textarea{margin-top:6px}
-  .reply-form .btn.small{margin-top:12px}
-  .reply-form-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .reply-form .btn.small{margin-top:20px}
+  .reply-form-actions{display:flex;flex-wrap:wrap;gap:14px}
   .reply-form-actions .btn{flex:1 1 140px}
-  .star-row{display:flex;align-items:center;gap:4px;margin-top:8px;flex-wrap:wrap}
+  .star-row{display:flex;align-items:center;gap:9px;margin-top:13px;flex-wrap:wrap}
   .star-btn{
     position:relative;overflow:hidden;width:48px;height:48px;border:2px solid var(--line);
     border-radius:10px;background:#fbfdff;color:#c8d4df;font-size:1.55rem;line-height:1;
@@ -370,29 +382,29 @@
   .star-btn:hover{border-color:var(--amber);transform:translateY(-2px)}
   .star-btn:active{transform:scale(.94)}
   .star-btn.on{color:var(--amber);border-color:var(--amber);background:var(--amber-soft)}
-  .rating-label{margin-left:8px;color:var(--muted);font-weight:700;font-size:.9rem}
+  .rating-label{margin-left:12px;color:var(--muted);font-weight:700;font-size:.9rem}
   .form-note{
-    margin-top:14px;border:2px solid var(--line);border-radius:10px;padding:12px 14px;
-    line-height:1.55;font-weight:600;
+    margin-top:22px;border:2px solid var(--line);border-radius:10px;padding:18px 20px;
+    line-height:1.7;font-weight:600;
   }
   .form-note.ok{border-color:var(--green);background:var(--green-soft);color:#14663e}
   .form-note.err{border-color:var(--red);background:var(--red-soft);color:#8f2b2b}
   /* Common questions live in their own box, clearly below and apart
      from the Visitor Questions send form, so the two never look mixed */
   #commonQuestionsBox{
-    margin-top:38px;border-color:var(--navy);
+    margin-top:56px;border-color:var(--navy);
     background:linear-gradient(180deg,#f4f8fb,#fff);
   }
 
   /* Common questions: alternating sides, chat-style.
      Odd rows  — question in a rectangular box on the RIGHT, plain answer on the LEFT.
      Even rows — question in a rectangular box on the LEFT, plain answer on the RIGHT. */
-  .faq-list{display:grid;gap:4px;margin-top:18px}
+  .faq-list{display:grid;gap:10px;margin-top:30px}
   .faq-item{
-    display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;align-items:start;
-    padding:14px 0 22px;border-bottom:1px dashed var(--line);
+    display:grid;grid-template-columns:1fr 1fr;gap:22px 48px;align-items:start;
+    padding:24px 0 34px;border-bottom:1px dashed var(--line);
   }
-  .faq-item:last-child{border-bottom:0;padding-bottom:4px}
+  .faq-item:last-child{border-bottom:0;padding-bottom:12px}
   .faq-item:nth-child(1){--faq-delay:.02s}
   .faq-item:nth-child(2){--faq-delay:.08s}
   .faq-item:nth-child(3){--faq-delay:.14s}
@@ -402,8 +414,8 @@
   .faq-item:nth-child(7){--faq-delay:.38s}
   /* the question: a rectangular (squared-corner) box */
   .faq-q{
-    position:relative;overflow:hidden;width:100%;min-height:64px;
-    display:flex;align-items:center;gap:12px;padding:16px;
+    position:relative;overflow:hidden;width:100%;min-height:80px;
+    display:flex;align-items:center;gap:16px;padding:22px;
     border:2px solid var(--teal);border-radius:6px;background:var(--teal-soft);
     box-shadow:var(--shadow-sm);
     font-weight:700;color:var(--navy);line-height:1.45;
@@ -426,7 +438,7 @@
   }
   .faq-item.open .faq-a{grid-template-rows:1fr}
   .faq-a-inner{overflow:hidden;min-height:0}
-  .faq-a p{padding:8px 2px 0;color:var(--muted);line-height:1.65}
+  .faq-a p{padding:14px 2px 0;color:var(--muted);line-height:1.8}
   .faq-a p::before{content:"Answer: ";font-weight:800;color:var(--navy)}
   @keyframes faqFromRight{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:translateX(0)}}
   @keyframes faqFromLeft{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:translateX(0)}}
@@ -444,20 +456,29 @@
   .faq-item:nth-child(even) .faq-a{grid-column:2;grid-row:1;text-align:right;animation-name:faqFromRight}
   /* phones: stack question above its answer, still pushed to alternating sides */
   @media (max-width:640px){
-    .faq-item{grid-template-columns:1fr;gap:8px;padding:12px 0 20px}
+    .faq-item{grid-template-columns:1fr;gap:16px;padding:20px 0 30px}
     .faq-item:nth-child(n) .faq-q,.faq-item:nth-child(n) .faq-a{grid-column:1;grid-row:auto;width:auto}
     .faq-item:nth-child(odd) .faq-q{margin-left:15%}
     .faq-item:nth-child(odd) .faq-a{margin-right:15%}
     .faq-item:nth-child(even) .faq-q{margin-right:15%}
     .faq-item:nth-child(even) .faq-a{margin-left:15%}
-    .faq-a p{padding-top:4px}
+    .faq-a p{padding-top:8px}
   }
 
-  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+  .actions{display:flex;flex-wrap:wrap;gap:18px;margin-top:30px}
   .actions .btn{flex:1 1 200px}
-  footer{margin-top:34px;text-align:center;color:var(--muted);font-size:.86rem;line-height:1.6}
+  footer{margin-top:60px;text-align:center;color:var(--muted);font-size:.86rem;line-height:1.85}
   .hidden{display:none !important}
 
+  @media (max-width:560px){
+    .wrap{padding:28px 16px 64px}
+    .top-panel{padding:30px 18px 32px}
+    body.compact .top-panel{padding:16px 18px}
+    .box{padding:26px 20px;margin-top:32px}
+    #reviewsBox,#commonQuestionsBox{margin-top:48px}
+    #qCard{padding:24px 20px}
+    .review-item,.visitor-review{padding:20px}
+  }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
@@ -472,20 +493,24 @@
 </div>
 
 <main class="wrap">
-  <header class="top">
-    <span class="badge">MDCAT &nbsp;•&nbsp; BOARD</span>
-    <h1>MDCAT &amp; Board <span class="accent">Quiz</span></h1>
-    <p class="sub">20 shuffled MCQs from Biology, Chemistry, Physics, English and Logical Reasoning. Single attempt — make it count.</p>
-  </header>
-
-  <!-- ================= HOME ================= -->
-  <section id="homeScreen" class="screen active">
+  <!-- ===== TOP PANEL: one big rectangular background behind the badge,
+       title, intro text and the 4 feature rectangles ===== -->
+  <div class="top-panel">
+    <header class="top">
+      <span class="badge">MDCAT &nbsp;•&nbsp; BOARD</span>
+      <h1>MDCAT &amp; Board <span class="accent">Quiz</span></h1>
+      <p class="sub">20 shuffled MCQs from Biology, Chemistry, Physics, English and Logical Reasoning. Single attempt — make it count.</p>
+    </header>
     <div class="feature-grid">
       <div class="feature" style="animation-delay:.05s"><span class="feature-mark" aria-hidden="true"></span>No login required</div>
       <div class="feature" style="animation-delay:.12s"><span class="feature-mark" aria-hidden="true"></span>Single attempt</div>
       <div class="feature" style="animation-delay:.19s"><span class="feature-mark" aria-hidden="true"></span>60 seconds per MCQ</div>
       <div class="feature" style="animation-delay:.26s"><span class="feature-mark" aria-hidden="true"></span>Questions &amp; options shuffled</div>
     </div>
+  </div>
+
+  <!-- ================= HOME ================= -->
+  <section id="homeScreen" class="screen active">
 
     <!-- fresh start -->
     <div id="homeFresh" class="box highlight">
