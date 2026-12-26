@@ -82,12 +82,58 @@
   h1{margin:22px 0 14px;font-size:clamp(1.7rem,5.4vw,2.5rem);line-height:1.12;color:var(--navy)}
   h1 .accent{color:var(--teal)}
   .sub{margin:0 auto;color:var(--muted);max-width:540px;line-height:1.75}
+  /* the 4 small feature rectangles, inside the big top panel */
+  .feature-row{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+    margin-top:32px;text-align:center;
+  }
+  .feature{
+    border:2px solid var(--teal);border-radius:10px;background:var(--teal-soft);
+    color:var(--teal-dark);font-weight:800;font-size:.92rem;line-height:1.45;
+    padding:18px 12px;display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow-sm);
+  }
+  .feature:nth-child(2),.feature:nth-child(4){
+    border-color:var(--amber);background:var(--amber-soft);color:#8a5a00;
+  }
   /* compact header while attempting / viewing result, so the MCQ sits higher:
      the panel shrinks to just the title */
   body.compact .top-panel{padding:18px 22px}
   body.compact header.top{padding-top:0}
   body.compact h1{font-size:1.45rem;margin:10px 0 0}
-  body.compact .sub{display:none}
+  body.compact .sub,body.compact .feature-row{display:none}
+
+  /* ---------- start confirmation dialog ---------- */
+  body.modal-open{overflow:hidden}
+  .modal-backdrop{
+    position:fixed;inset:0;z-index:80;background:rgba(13,59,94,.55);
+    display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-backdrop.open{display:flex;animation:fadeIn .25s ease both}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .modal-card{
+    width:100%;max-width:560px;max-height:calc(100vh - 40px);overflow-y:auto;
+    background:#fff;border:2px solid var(--navy);border-radius:14px;
+    box-shadow:0 24px 60px rgba(13,59,94,.35);padding:34px 32px;
+    animation:modalIn .35s cubic-bezier(.22,.9,.3,1) both;
+  }
+  @keyframes modalIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .modal-card h2{margin:0 0 12px;font-size:1.35rem;color:var(--navy);line-height:1.3}
+  .modal-card>p{margin:0;color:var(--muted);line-height:1.7}
+  .rule-list{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:14px}
+  .rule-list li{
+    display:flex;gap:14px;align-items:flex-start;
+    border:2px solid var(--line);border-radius:10px;background:#f7fafc;
+    padding:16px 18px;line-height:1.6;color:var(--ink);
+  }
+  .rule-list .rule-icon{
+    flex:0 0 auto;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;
+    background:var(--teal-soft);border:2px solid var(--teal);font-size:1rem;
+  }
+  .rule-list li:nth-child(even) .rule-icon{background:var(--amber-soft);border-color:var(--amber)}
+  .rule-list b{color:var(--navy)}
+  .modal-actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:30px}
+  .modal-actions .btn{flex:1 1 200px}
 
   /* ---------- screens & boxes ---------- */
   .screen{display:none}
@@ -451,6 +497,10 @@
   @media (max-width:560px){
     .wrap{padding:28px 16px 64px}
     .top-panel{padding:30px 18px 32px}
+    .feature-row{grid-template-columns:1fr 1fr;gap:14px;margin-top:28px}
+    .feature{padding:16px 10px;font-size:.88rem}
+    .modal-backdrop{padding:14px}
+    .modal-card{padding:28px 22px;max-height:calc(100vh - 28px)}
     body.compact .top-panel{padding:16px 18px}
     .box{padding:26px 20px;margin-top:32px}
     #reviewsBox,#commonQuestionsBox{margin-top:48px}
@@ -478,6 +528,12 @@
       <span class="badge">MDCAT &nbsp;•&nbsp; BOARD</span>
       <h1>MDCAT &amp; Board <span class="accent">Quiz</span></h1>
       <p class="sub">20 shuffled MCQs from Biology, Chemistry, Physics, English and Logical Reasoning. Single attempt — make it count.</p>
+      <div class="feature-row">
+        <div class="feature">No login required</div>
+        <div class="feature">Single attempt</div>
+        <div class="feature">60 seconds per MCQ</div>
+        <div class="feature">Questions &amp; options shuffled</div>
+      </div>
     </header>
   </div>
 
@@ -717,6 +773,27 @@
     After finishing, you can only check the marked MCQs — no retry.
   </footer>
 </main>
+
+<!-- ===== START CONFIRMATION: shown to a new user before a fresh
+     attempt begins, so every important rule is clear first ===== -->
+<div class="modal-backdrop" id="startConfirm" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="startConfirmTitle" aria-describedby="startConfirmIntro">
+    <h2 id="startConfirmTitle">⚠️ Before you start — please confirm</h2>
+    <p id="startConfirmIntro">Read these important rules first. Your single attempt begins only when you confirm below — cancelling now will not use your attempt.</p>
+    <ul class="rule-list">
+      <li><span class="rule-icon" aria-hidden="true">1️⃣</span><span><b>Single attempt only.</b> You get one attempt at this quiz — there is no retry, so start only when you are ready.</span></li>
+      <li><span class="rule-icon" aria-hidden="true">🔒</span><span><b>Answers lock immediately.</b> Once you select an answer it locks and cannot be changed.</span></li>
+      <li><span class="rule-icon" aria-hidden="true">⏱️</span><span><b>60 seconds per MCQ.</b> Answer within 60 seconds — if time runs out, that MCQ counts as not marked.</span></li>
+      <li><span class="rule-icon" aria-hidden="true">🔀</span><span><b>Questions &amp; options are shuffled.</b> All 20 MCQs and their options come in a different order for every student.</span></li>
+      <li><span class="rule-icon" aria-hidden="true">🏆</span><span><b>Your result goes on the leaderboard.</b> Your score, percentage and completion time will be shown with your name.</span></li>
+      <li><span class="rule-icon" aria-hidden="true">📋</span><span><b>After finishing, review only.</b> You can check the MCQs you marked with their explanations, but you cannot attempt the quiz again. If you leave in the middle, you can continue the same attempt in this browser.</span></li>
+    </ul>
+    <div class="modal-actions">
+      <button class="btn" id="confirmStartBtn" type="button">Yes, start my attempt →</button>
+      <button class="btn ghost" id="cancelStartBtn" type="button">Cancel / Not yet</button>
+    </div>
+  </div>
+</div>
 
 <script>
 /* =====================================================================
@@ -1929,12 +2006,50 @@ function submitQuestion(){
 }
 
 /* ================= wiring ================= */
-$("startBtn").addEventListener("click", function(){
+/* A new user confirms the important rules before a fresh attempt
+   begins. Cancelling creates no state, so the attempt stays unused.
+   Resuming an existing attempt never shows this dialog. */
+function openStartConfirm(){
   if(state) return;               /* one attempt only — no restart anywhere */
+  var name = $("nameInput").value.trim();
+  $("startConfirmTitle").textContent =
+    "⚠️ Before you start" + (name ? ", " + name : "") + " — please confirm";
+  $("startConfirm").classList.add("open");
+  $("startConfirm").setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+  var card = $("startConfirm").querySelector(".modal-card");
+  if(card) card.scrollTop = 0;    /* always open at the title + first rules */
+  $("cancelStartBtn").focus({preventScroll:true});
+}
+function closeStartConfirm(){
+  $("startConfirm").classList.remove("open");
+  $("startConfirm").setAttribute("aria-hidden", "true");
+  document.body.classList.remove("modal-open");
+}
+$("startBtn").addEventListener("click", openStartConfirm);
+$("nameInput").addEventListener("keydown", function(e){
+  if(e.key === "Enter" && !state) openStartConfirm();
+});
+$("confirmStartBtn").addEventListener("click", function(){
+  if(state){ closeStartConfirm(); return; }
+  closeStartConfirm();
   startAttempt();
 });
-$("nameInput").addEventListener("keydown", function(e){
-  if(e.key === "Enter" && !state) startAttempt();
+$("cancelStartBtn").addEventListener("click", function(){
+  closeStartConfirm();
+  $("startBtn").focus();
+});
+$("startConfirm").addEventListener("click", function(e){
+  if(e.target === this){           /* tap outside the card = cancel */
+    closeStartConfirm();
+    $("startBtn").focus();
+  }
+});
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape" && $("startConfirm").classList.contains("open")){
+    closeStartConfirm();
+    $("startBtn").focus();
+  }
 });
 $("continueBtn").addEventListener("click", function(){
   if(state && !state.finished) openQuiz();
