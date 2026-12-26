@@ -1584,8 +1584,7 @@ function submitQuestion(){
     $("questionText").value = "";
     $("questionCharCount").textContent = "0 / 300";
     setFormStatus("questionStatus",
-      "Thank you" + (name !== "Anonymous" ? ", " + name : "") +
-      "! Your question has been sent. We read every question visitors send. ✅", "ok");
+      "Thank you! Your question has been received. We will look into it. ✅", "ok");
   }).catch(function(){
     btn.disabled = false;
     btn.textContent = "Send my question →";
