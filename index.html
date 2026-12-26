@@ -528,8 +528,29 @@
     #qCard{padding:24px 20px}
     .review-item,.visitor-review{padding:20px}
   }
+  /* ---------- scroll reveal ----------
+     As the user scrolls down, each section/box (and items inside them)
+     fades in and slides up smoothly when it enters the viewport.
+     Content is visible by default: .reveal-init only marks an element
+     for watching (and cancels its load-time riseIn), and the fade/slide
+     animation runs once, when the observer sees it enter. So if JS or
+     the observer fails, everything simply stays visible as normal, and
+     controls in sections below the fold are never left invisible. */
+  .reveal-init{animation:none;will-change:opacity,transform}
+  .reveal-init.revealed{
+    animation:revealIn .8s cubic-bezier(.22,.9,.3,1) both;
+    animation-delay:var(--reveal-delay,0ms);
+  }
+  @keyframes revealIn{
+    from{opacity:0;transform:translateY(34px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  /* FAQ rows reveal as a whole; stop their children replaying the
+     load-time slide-in animations on top of it */
+  .faq-item.reveal-init .faq-q,.faq-item.reveal-init .faq-a{animation:none}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+    .reveal-init{opacity:1;transform:none}
   }
 </style>
 </head>
@@ -2136,6 +2157,81 @@ $("questionText").addEventListener("input", function(){
       btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
     });
   });
+})();
+
+/* ================= scroll reveal =================
+   Things appear smoothly as the user moves down the website: each
+   section/box fades in and slides up when it enters the viewport, and
+   items inside (feature rectangles, leaderboard rows, student reviews,
+   FAQ rows, marked-MCQ review items) do the same. Elements entering
+   together are staggered slightly. Content is visible by default —
+   elements are only marked for watching here, and only when
+   IntersectionObserver exists and reduced motion is not preferred;
+   the fade/slide animation runs when an element enters the viewport,
+   so nothing can stay hidden if the observer fails. */
+(function(){
+  if(!("IntersectionObserver" in window)) return;
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  var pending = [];
+  var observer = null;
+
+  function prepare(el){
+    if(!el || el.nodeType !== 1 || el.classList.contains("reveal-init")) return;
+    el.classList.add("reveal-init");
+    if(observer) observer.observe(el);
+    else pending.push(el);
+  }
+  function prepareAll(root, selector){
+    if(!root || !root.querySelectorAll) return;
+    if(root.matches && root.matches(selector)) prepare(root);
+    root.querySelectorAll(selector).forEach(prepare);
+  }
+
+  /* static sections: header pieces, every box on home/result, FAQ rows, footer.
+     The quiz screen itself is left alone so the attempt flow never waits
+     on a reveal. Hidden boxes (continue/finished) reveal when shown. */
+  prepareAll(document,
+    "header.top .badge, header.top h1, header.top .sub, .feature," +
+    "#homeScreen .box, #resultScreen .box, .faq-item, footer");
+
+  /* items created later (leaderboard rows, student reviews, marked-MCQ
+     review items) get the same treatment as they are added */
+  if("MutationObserver" in window){
+    new MutationObserver(function(mutations){
+      mutations.forEach(function(m){
+        m.addedNodes.forEach(function(node){
+          prepareAll(node, ".lb-row, .visitor-review, .review-item");
+        });
+      });
+    }).observe(document.body, {childList:true, subtree:true});
+  }
+
+  /* start observing after a short beat so the pieces already on screen
+     animate in as the loading overlay fades, instead of behind it */
+  setTimeout(function(){
+    try{
+      observer = new IntersectionObserver(function(entries){
+        var batch = 0;
+        entries.forEach(function(entry){
+          if(!entry.isIntersecting) return;
+          /* stagger only elements entering together (e.g. the 4 feature
+             rectangles); a lone box scrolling into view starts at once */
+          entry.target.style.setProperty("--reveal-delay", Math.min(batch * 90, 360) + "ms");
+          batch++;
+          entry.target.classList.add("revealed");
+          observer.unobserve(entry.target);
+        });
+      }, {threshold:0, rootMargin:"0px 0px -48px 0px"});
+      pending.forEach(function(el){ observer.observe(el); });
+      pending = [];
+    }catch(e){
+      /* observer failed: show everything rather than hide content */
+      document.querySelectorAll(".reveal-init").forEach(function(el){
+        el.classList.add("revealed");
+      });
+    }
+  }, 650);
 })();
 
 /* ================= boot: always land on home first ================= */
