@@ -373,7 +373,12 @@
   }
   .form-note.ok{border-color:var(--green);background:var(--green-soft);color:#14663e}
   .form-note.err{border-color:var(--red);background:var(--red-soft);color:#8f2b2b}
-  .ask-title{margin:26px 0 4px;font-size:1.08rem;color:var(--navy)}
+  /* Common questions live in their own box, clearly below and apart
+     from the Visitor Questions send form, so the two never look mixed */
+  #commonQuestionsBox{
+    margin-top:38px;border-color:var(--navy);
+    background:linear-gradient(180deg,#f4f8fb,#fff);
+  }
 
   /* Common questions: alternating sides, chat-style.
      Odd rows  — question in a rectangular box on the RIGHT, plain answer on the LEFT.
@@ -569,8 +574,11 @@
       <span class="char-count" id="questionCharCount">0 / 300</span>
       <button class="btn wide" id="submitQuestionBtn" type="button">Send my question →</button>
       <p class="form-note hidden" id="questionStatus" aria-live="polite"></p>
+    </div>
 
-      <h3 class="ask-title">Common questions</h3>
+    <!-- ===== COMMON QUESTIONS: separate box below the send form ===== -->
+    <div class="box" id="commonQuestionsBox">
+      <h2>💬 Common Questions</h2>
       <p>Answers to what students ask most — tap a question to hide or show its answer.</p>
       <div class="faq-list" id="faqList">
         <div class="faq-item open">
