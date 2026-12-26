@@ -67,8 +67,7 @@
 
   /* ---------- header ---------- */
   /* One big rectangular background panel behind the whole top block:
-     the MDCAT • BOARD badge, the title, the intro text and the
-     4 feature rectangles all sit inside it */
+     the MDCAT • BOARD badge, the title and the intro text sit inside it */
   .top-panel{
     border:2px solid var(--navy);border-radius:12px;
     background:linear-gradient(180deg,#eef4f9,#fbfdfe);
@@ -84,12 +83,11 @@
   h1 .accent{color:var(--teal)}
   .sub{margin:0 auto;color:var(--muted);max-width:540px;line-height:1.75}
   /* compact header while attempting / viewing result, so the MCQ sits higher:
-     the panel shrinks to just the title and the 4 rectangles hide */
+     the panel shrinks to just the title */
   body.compact .top-panel{padding:18px 22px}
   body.compact header.top{padding-top:0}
   body.compact h1{font-size:1.45rem;margin:10px 0 0}
   body.compact .sub{display:none}
-  body.compact .feature-grid{display:none}
 
   /* ---------- screens & boxes ---------- */
   .screen{display:none}
@@ -104,26 +102,6 @@
   .box.highlight{border-color:var(--teal);background:linear-gradient(180deg,#f4fbfb,#fff);box-shadow:var(--shadow)}
   .box h2{margin:0 0 16px;font-size:1.22rem;color:var(--navy)}
   .box p{margin:0;color:var(--muted);line-height:1.75}
-
-  /* the 4 highlighted feature rectangles at the top of the home page:
-     one row of four on wider screens, a tidy 2 × 2 grid on phones */
-  .feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:34px}
-  @media(min-width:620px){.feature-grid{grid-template-columns:repeat(4,1fr)}}
-  .feature{
-    --feature-accent:var(--teal);--feature-soft:var(--teal-soft);
-    border:2px solid var(--feature-accent);border-radius:10px;background:var(--feature-soft);
-    padding:28px 16px;min-height:128px;text-align:center;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;
-    font-weight:800;font-size:1rem;line-height:1.35;color:var(--navy);
-    animation:riseIn .55s ease both;transition:transform .25s ease,box-shadow .25s ease;
-  }
-  .feature:hover{transform:translateY(-3px);box-shadow:var(--shadow-sm)}
-  .feature .feature-mark{
-    flex:0 0 auto;width:30px;height:7px;border-radius:4px;background:var(--feature-accent);
-  }
-  .feature:nth-child(2){--feature-accent:var(--amber);--feature-soft:var(--amber-soft)}
-  .feature:nth-child(3){--feature-accent:var(--navy);--feature-soft:#e8f0f7}
-  .feature:nth-child(4){--feature-accent:var(--green);--feature-soft:var(--green-soft)}
 
   label.field{display:block;margin-top:26px;font-weight:700;color:var(--navy);font-size:.92rem}
   input[type="text"]{
@@ -494,19 +472,13 @@
 
 <main class="wrap">
   <!-- ===== TOP PANEL: one big rectangular background behind the badge,
-       title, intro text and the 4 feature rectangles ===== -->
+       title and intro text ===== -->
   <div class="top-panel">
     <header class="top">
       <span class="badge">MDCAT &nbsp;•&nbsp; BOARD</span>
       <h1>MDCAT &amp; Board <span class="accent">Quiz</span></h1>
       <p class="sub">20 shuffled MCQs from Biology, Chemistry, Physics, English and Logical Reasoning. Single attempt — make it count.</p>
     </header>
-    <div class="feature-grid">
-      <div class="feature" style="animation-delay:.05s"><span class="feature-mark" aria-hidden="true"></span>No login required</div>
-      <div class="feature" style="animation-delay:.12s"><span class="feature-mark" aria-hidden="true"></span>Single attempt</div>
-      <div class="feature" style="animation-delay:.19s"><span class="feature-mark" aria-hidden="true"></span>60 seconds per MCQ</div>
-      <div class="feature" style="animation-delay:.26s"><span class="feature-mark" aria-hidden="true"></span>Questions &amp; options shuffled</div>
-    </div>
   </div>
 
   <!-- ================= HOME ================= -->
