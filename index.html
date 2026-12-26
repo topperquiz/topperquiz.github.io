@@ -278,7 +278,10 @@
   .lb-rank{font-weight:800;color:var(--navy);text-align:center}
   .lb-name{font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .lb-name small{display:block;font-weight:600;color:var(--muted);font-size:.76rem}
+  .lb-stats{text-align:right;white-space:nowrap}
   .lb-score{font-weight:800;color:var(--teal-dark)}
+  .lb-score .lb-pct{color:var(--navy)}
+  .lb-time{display:block;font-weight:600;color:var(--muted);font-size:.78rem;margin-top:2px}
   .lb-note{color:var(--muted);line-height:1.55;font-size:.93rem}
 
   .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
@@ -349,6 +352,7 @@
       <div class="stat-row">
         <div class="stat"><b id="finScore">–</b><span>Your score</span></div>
         <div class="stat"><b id="finPercent">–</b><span>Percentage</span></div>
+        <div class="stat"><b id="finTime">–</b><span>Time taken</span></div>
       </div>
       <button class="btn wide" id="checkMarkedBtn" type="button">Check my marked MCQs</button>
     </div>
@@ -398,6 +402,7 @@
       <h2 id="resultTitle">Your result</h2>
       <div class="score-big"><span id="scoreNum">0</span><small> / 20</small></div>
       <p class="score-msg" id="scoreMsg"></p>
+      <p class="score-msg" id="scoreTime"></p>
     </div>
 
     <div class="box">
@@ -657,6 +662,52 @@ function scoreSoFar(){
   for(var k in state.answers){ if(state.answers[k].correct) s++; }
   return s;
 }
+/* "4m 32s" / "45s" / "1h 5m" — returns "—" when time is unknown (old entries) */
+function formatDuration(sec){
+  if(typeof sec !== "number" || !isFinite(sec) || sec <= 0) return "—";
+  sec = Math.round(sec);
+  var h = Math.floor(sec / 3600);
+  var m = Math.floor((sec % 3600) / 60);
+  var s = sec % 60;
+  if(h > 0) return h + "h " + m + "m";
+  if(m > 0) return m + "m " + s + "s";
+  return s + "s";
+}
+function attemptDurationSeconds(){
+  if(!state) return 0;
+  if(typeof state.durationSeconds === "number" && state.durationSeconds > 0){
+    return Math.round(state.durationSeconds);
+  }
+  if(typeof state.elapsedSeconds === "number" && state.elapsedSeconds > 0){
+    return Math.round(state.elapsedSeconds);
+  }
+  return 0;
+}
+/* Add the active time spent on the current question since its timer
+   segment started. Pauses (going home) accumulate first, so breaks
+   between sittings never inflate the completion time. Each question
+   can contribute at most TIME_PER_Q seconds. */
+function accumulateElapsed(forceFullQuestion){
+  if(!state) return;
+  if(typeof state.elapsedSeconds !== "number") state.elapsedSeconds = 0;
+  if(typeof state.questionElapsed !== "number") state.questionElapsed = 0;
+  var allowed = Math.max(TIME_PER_Q - state.questionElapsed, 0);
+  var spent = 0;
+  if(forceFullQuestion){
+    spent = allowed;
+  }else if(state.questionStartedAt){
+    spent = Math.min((Date.now() - state.questionStartedAt) / 1000, allowed);
+    if(spent < 0) spent = 0;
+  }
+  state.elapsedSeconds += spent;
+  state.questionElapsed += spent;
+  state.questionStartedAt = null;
+}
+/* older saved attempts predate time tracking — default the new fields */
+if(state){
+  if(typeof state.elapsedSeconds !== "number") state.elapsedSeconds = 0;
+  if(typeof state.questionElapsed !== "number") state.questionElapsed = 0;
+}
 
 /* ================= ripple where the click happens ================= */
 document.addEventListener("pointerdown", function(e){
@@ -702,6 +753,7 @@ function renderHome(){
     $("finishedTitle").textContent = "Attempt completed" + (state.name ? ", " + state.name : "");
     $("finScore").textContent = sc + " / " + TOTAL;
     $("finPercent").textContent = Math.round(sc/TOTAL*100) + "%";
+    $("finTime").textContent = formatDuration(attemptDurationSeconds());
     saveScoreToLeaderboard();      /* no-op unless Firebase is configured */
   }
   refreshLeaderboard();
@@ -723,7 +775,11 @@ function startAttempt(){
     current: 0,
     answers: {},
     finished: false,
-    remaining: TIME_PER_Q
+    remaining: TIME_PER_Q,
+    elapsedSeconds: 0,
+    questionElapsed: 0,
+    questionStartedAt: null,
+    durationSeconds: 0
   };
   saveState();
   openQuiz();
@@ -781,10 +837,12 @@ function renderQuestion(animateIn){
   }
 
   if(saved){
+    state.questionStartedAt = null;
     paintAnswer(saved);
     stopTimer();
     setTimerDisplay(state.remaining);
   }else{
+    state.questionStartedAt = Date.now();
     startTimer();
   }
 }
@@ -828,6 +886,7 @@ function markAnswer(origIdx){
   var cq = currentQuestion();
   if(state.answers[cq.index]) return;        /* already locked */
   stopTimer();
+  accumulateElapsed(false);
   state.answers[cq.index] = {
     selected: origIdx,
     correct: origIdx === cq.data.answer
@@ -840,6 +899,7 @@ function markAnswer(origIdx){
 function timeUp(){
   var cq = currentQuestion();
   if(state.answers[cq.index]) return;
+  accumulateElapsed(true);                    /* a timed-out MCQ used its full 60s */
   state.answers[cq.index] = { selected: null, correct: false };
   state.remaining = 0;
   saveState();
@@ -861,12 +921,14 @@ function nextQuestion(){
     transitioning = false;
     if(state.current >= TOTAL-1){
       state.finished = true;
+      state.durationSeconds = Math.round(state.elapsedSeconds || 0);
       saveState();
       renderResult();
       return;
     }
     state.current += 1;
     state.remaining = TIME_PER_Q;
+    state.questionElapsed = 0;
     saveState();
     renderQuestion(true);
   }, 330);
@@ -929,6 +991,10 @@ function renderResult(){
     pct >= 60 ? "Good effort — " + pct + "%. Review the marked MCQs below and the explanations will close the gaps." :
     pct >= 40 ? "You scored " + pct + "%. Go through every marked MCQ below — each explanation is a mark you can gain next time." :
                 "You scored " + pct + "%. Don't lose heart — study the explanations below carefully and build up topic by topic.";
+  var dur = attemptDurationSeconds();
+  $("scoreTime").textContent = dur > 0
+    ? "⏱ Completed in " + formatDuration(dur) + " • " + pct + "%"
+    : pct + "%";
 
   /* subject breakdown */
   var subjects = {};
@@ -1069,13 +1135,29 @@ function renderLeaderboardRows(rows){
       if(row.timestamp){
         when = new Date(row.timestamp).toLocaleDateString();
       }
+      /* leaderboard rows are written by other users — coerce every
+         value to a number and render with textContent only */
+      var score = Number(row.score) || 0;
+      var total = Number(row.total) || TOTAL;
+      var pct = isFinite(Number(row.percent)) && row.percent != null
+        ? Math.round(Number(row.percent))
+        : Math.round(score / total * 100);
       div.innerHTML = '<span class="lb-rank"></span>' +
                       '<span class="lb-name"><span></span><small></small></span>' +
-                      '<span class="lb-score"></span>';
+                      '<span class="lb-stats"><span class="lb-score"></span>' +
+                      '<span class="lb-time"></span></span>';
       div.children[0].textContent = medal;
       div.children[1].children[0].textContent = row.name || "Student";
       div.children[1].children[1].textContent = when;
-      div.children[2].textContent = row.score + " / " + (row.total || TOTAL);
+      var scoreEl = div.children[2].children[0];
+      scoreEl.textContent = score + " / " + total + "  ";
+      var pctEl = document.createElement("span");
+      pctEl.className = "lb-pct";
+      pctEl.textContent = pct + "%";
+      scoreEl.appendChild(pctEl);
+      /* old entries saved before time tracking show "—" instead of breaking */
+      div.children[2].children[1].textContent =
+        "⏱ " + formatDuration(row.durationSeconds);
       t.list.appendChild(div);
     });
   });
@@ -1088,13 +1170,22 @@ function refreshLeaderboard(){
   }
   setLeaderboardNote("Loading top scores…");
   initFirebase().then(function(db){
-    return db.ref("leaderboard").orderByChild("score").limitToLast(10).once("value");
+    /* fetch extra rows so equal scores can be ranked by faster time */
+    return db.ref("leaderboard").orderByChild("score").limitToLast(50).once("value");
   }).then(function(snap){
     var rows = [];
     snap.forEach(function(child){ rows.push(child.val()); });
     rows.sort(function(a, b){
-      return (b.score - a.score) || ((a.timestamp || 0) - (b.timestamp || 0));
+      var byScore = (b.score || 0) - (a.score || 0);
+      if(byScore) return byScore;
+      var ta = (typeof a.durationSeconds === "number" && a.durationSeconds > 0)
+        ? a.durationSeconds : Infinity;
+      var tb = (typeof b.durationSeconds === "number" && b.durationSeconds > 0)
+        ? b.durationSeconds : Infinity;
+      if(ta !== tb) return ta - tb;          /* same score: faster first */
+      return (a.timestamp || 0) - (b.timestamp || 0);
     });
+    rows = rows.slice(0, 10);
     renderLeaderboardRows(rows);
     setLeaderboardNote(rows.length ? "" : "No scores yet — finish the quiz and be the first on the board!");
   }).catch(function(){
@@ -1111,6 +1202,7 @@ function saveScoreToLeaderboard(){
       score: scoreSoFar(),
       total: TOTAL,
       percent: Math.round(scoreSoFar() / TOTAL * 100),
+      durationSeconds: attemptDurationSeconds(),
       timestamp: firebase.database.ServerValue.TIMESTAMP
     });
   }).then(function(){
@@ -1140,12 +1232,21 @@ $("checkMarkedBtn").addEventListener("click", function(){
 $("nextBtn").addEventListener("click", nextQuestion);
 $("quizHomeBtn").addEventListener("click", function(){
   stopTimer();
+  accumulateElapsed(false);        /* pause the clock while away */
   saveState();
   renderHome();                   /* home first, with Continue button */
 });
 $("resultHomeBtn").addEventListener("click", renderHome);
 document.addEventListener("visibilitychange", function(){
-  if(document.hidden && state && !state.finished) saveState();
+  if(!state || state.finished) return;
+  if(document.hidden){
+    accumulateElapsed(false);      /* don't count time away from the tab */
+    saveState();
+  }else if($("quizScreen").classList.contains("active") &&
+           !state.answers[state.order[state.current]] &&
+           !state.questionStartedAt){
+    state.questionStartedAt = Date.now();
+  }
 });
 
 /* ================= boot: always land on home first ================= */
