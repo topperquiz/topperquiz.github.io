@@ -32,7 +32,7 @@
     font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
-  button,input{font:inherit}
+  button,input,textarea{font:inherit}
   button{touch-action:manipulation;cursor:pointer}
   .wrap{max-width:780px;margin:0 auto;padding:22px 16px 48px}
 
@@ -115,6 +115,13 @@
     font-size:1rem;background:#fbfdff;transition:border-color .25s ease,box-shadow .25s ease;
   }
   input[type="text"]:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px var(--teal-soft)}
+  textarea{
+    width:100%;margin-top:8px;padding:14px;border:2px solid var(--line);border-radius:10px;
+    font-size:1rem;background:#fbfdff;resize:vertical;min-height:84px;line-height:1.5;
+    transition:border-color .25s ease,box-shadow .25s ease;
+  }
+  textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px var(--teal-soft)}
+  .char-count{display:block;text-align:right;color:var(--muted);font-size:.78rem;font-weight:600;margin-top:5px}
 
   /* ---------- buttons + click ripple ---------- */
   .btn{
@@ -132,6 +139,7 @@
   .btn.amber{background:var(--amber);border-color:var(--amber);color:#3a2700;box-shadow:0 8px 20px rgba(242,160,7,.3)}
   .btn.amber:hover{background:#d98e06}
   .btn.small{min-height:44px;padding:10px 16px;font-size:.94rem}
+  .btn:disabled{opacity:.65;cursor:wait}
   .ripple{
     position:absolute;border-radius:50%;pointer-events:none;
     background:rgba(255,255,255,.55);transform:translate(-50%,-50%) scale(0);
@@ -284,6 +292,63 @@
   .lb-time{display:block;font-weight:600;color:var(--muted);font-size:.78rem;margin-top:2px}
   .lb-note{color:var(--muted);line-height:1.55;font-size:.93rem}
 
+  /* ---------- reviews & visitor questions ---------- */
+  .reviews-summary{
+    margin-top:14px;border:2px solid var(--amber);background:var(--amber-soft);
+    border-radius:10px;padding:12px 14px;font-weight:700;color:var(--navy);text-align:center;
+  }
+  .reviews-summary .sum-stars{color:var(--amber);letter-spacing:.12em}
+  .review-list{display:grid;gap:10px;margin-top:14px}
+  .visitor-review{
+    border:2px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfdff;
+    animation:riseIn .45s ease both;
+  }
+  .visitor-review .vr-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .vr-name{font-weight:800;color:var(--navy);overflow-wrap:anywhere}
+  .vr-stars{color:var(--amber);letter-spacing:.1em;font-size:1.02rem;white-space:nowrap}
+  .vr-date{margin-left:auto;color:var(--muted);font-size:.8rem;font-weight:600;white-space:nowrap}
+  .vr-text{margin-top:8px;color:var(--ink);line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+  .star-row{display:flex;align-items:center;gap:4px;margin-top:8px;flex-wrap:wrap}
+  .star-btn{
+    position:relative;overflow:hidden;width:48px;height:48px;border:2px solid var(--line);
+    border-radius:10px;background:#fbfdff;color:#c8d4df;font-size:1.55rem;line-height:1;
+    display:grid;place-items:center;
+    transition:color .2s ease,border-color .2s ease,background .2s ease,transform .15s ease;
+  }
+  .star-btn:hover{border-color:var(--amber);transform:translateY(-2px)}
+  .star-btn:active{transform:scale(.94)}
+  .star-btn.on{color:var(--amber);border-color:var(--amber);background:var(--amber-soft)}
+  .rating-label{margin-left:8px;color:var(--muted);font-weight:700;font-size:.9rem}
+  .form-note{
+    margin-top:14px;border:2px solid var(--line);border-radius:10px;padding:12px 14px;
+    line-height:1.55;font-weight:600;
+  }
+  .form-note.ok{border-color:var(--green);background:var(--green-soft);color:#14663e}
+  .form-note.err{border-color:var(--red);background:var(--red-soft);color:#8f2b2b}
+  .ask-title{margin:26px 0 4px;font-size:1.08rem;color:var(--navy)}
+
+  .faq-list{display:grid;gap:10px;margin-top:16px}
+  .faq-item{
+    border:2px solid var(--line);border-radius:10px;background:#fbfdff;overflow:hidden;
+    transition:border-color .25s ease,background .25s ease;
+  }
+  .faq-item.open{border-color:var(--teal);background:#fff}
+  .faq-q{
+    position:relative;overflow:hidden;width:100%;text-align:left;border:0;background:transparent;
+    display:flex;align-items:center;gap:12px;padding:16px;min-height:56px;
+    font-weight:700;color:var(--navy);line-height:1.45;
+  }
+  .faq-q .faq-icon{
+    flex:0 0 auto;margin-left:auto;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;
+    background:var(--teal-soft);border:2px solid var(--teal);color:var(--teal-dark);
+    font-weight:800;font-size:1.05rem;transition:transform .35s ease,background .25s ease,color .25s ease;
+  }
+  .faq-item.open .faq-icon{transform:rotate(45deg);background:var(--teal);color:#fff}
+  .faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.22,.9,.3,1)}
+  .faq-item.open .faq-a{grid-template-rows:1fr}
+  .faq-a-inner{overflow:hidden;min-height:0}
+  .faq-a p{padding:0 16px 16px;color:var(--muted);line-height:1.65}
+
   .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
   .actions .btn{flex:1 1 200px}
   footer{margin-top:34px;text-align:center;color:var(--muted);font-size:.86rem;line-height:1.6}
@@ -362,6 +427,122 @@
       <div class="lb-list" id="homeLeaderboard"></div>
       <p class="lb-note" id="homeLeaderboardNote"></p>
     </div>
+
+    <!-- ================= REVIEWS ================= -->
+    <div class="box highlight" id="reviewsBox">
+      <h2>⭐ Student Reviews</h2>
+      <p>Tried the quiz? Tell other students how it went — your review will appear here for everyone.</p>
+      <div class="reviews-summary hidden" id="reviewsSummary"></div>
+      <div class="review-list" id="reviewsList"></div>
+      <p class="lb-note" id="reviewsNote">Loading reviews…</p>
+
+      <label class="field" for="reviewName">Your name</label>
+      <input type="text" id="reviewName" placeholder="e.g. Fatima" autocomplete="name" maxlength="40" />
+
+      <label class="field" id="ratingFieldLabel">Your rating</label>
+      <div class="star-row" id="starRow" role="radiogroup" aria-labelledby="ratingFieldLabel">
+        <button class="star-btn" type="button" data-rating="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
+        <button class="star-btn" type="button" data-rating="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
+        <button class="star-btn" type="button" data-rating="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
+        <button class="star-btn" type="button" data-rating="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
+        <button class="star-btn" type="button" data-rating="5" role="radio" aria-checked="false" aria-label="5 stars">★</button>
+        <span class="rating-label" id="ratingLabel">Tap to rate</span>
+      </div>
+
+      <label class="field" for="reviewText">Your review</label>
+      <textarea id="reviewText" maxlength="280" rows="3" placeholder="How was the quiz? Were the MCQs helpful for MDCAT / Board preparation?"></textarea>
+      <span class="char-count" id="reviewCharCount">0 / 280</span>
+      <button class="btn amber wide" id="submitReviewBtn" type="button">Post my review ⭐</button>
+      <p class="form-note hidden" id="reviewStatus" aria-live="polite"></p>
+    </div>
+
+    <!-- ================= VISITOR QUESTIONS ================= -->
+    <div class="box" id="faqBox">
+      <h2>❓ Visitor Questions</h2>
+      <p>Have a question about the quiz? Send it to us below — we read every question visitors send. Your question is not shown publicly on this page.</p>
+
+      <label class="field" for="questionName">Your name <span style="color:var(--muted);font-weight:600">(optional)</span></label>
+      <input type="text" id="questionName" placeholder="e.g. Ali" autocomplete="name" maxlength="40" />
+      <label class="field" for="questionText">Your question</label>
+      <textarea id="questionText" maxlength="300" rows="3" placeholder="Write your question here…"></textarea>
+      <span class="char-count" id="questionCharCount">0 / 300</span>
+      <button class="btn wide" id="submitQuestionBtn" type="button">Send my question →</button>
+      <p class="form-note hidden" id="questionStatus" aria-live="polite"></p>
+
+      <h3 class="ask-title">Common questions</h3>
+      <p>Answers to what students ask most — tap a question to open it.</p>
+      <div class="faq-list" id="faqList">
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">
+            <span>Do I need to log in or make an account?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">
+            <p>No login required. Just write your name and start — your name is only used to show your score on the leaderboard.</p>
+          </div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">
+            <span>What does “single attempt” mean?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">
+            <p>You get one attempt at the quiz. Once you mark an answer it locks and cannot be changed, and after finishing there is no retry. If you leave in the middle, you can continue the same attempt from where you stopped.</p>
+          </div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">
+            <span>How much time do I get for each MCQ?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">
+            <p>You get 60 seconds per MCQ. The timer bar turns red in the last 10 seconds. If time runs out, that MCQ counts as not marked and the correct answer with its explanation is shown.</p>
+          </div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">
+            <span>Are the questions shuffled?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">
+            <p>Yes — both the 20 questions and their options are shuffled for every attempt, so the order is different for each student.</p>
+          </div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">
+            <span>Which subjects are in the quiz?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">
+            <p>The 20 MCQs cover Biology, Chemistry, Physics, English and Logical Reasoning — the same mix you face in MDCAT and Board exams.</p>
+          </div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">
+            <span>How do the score and leaderboard work?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">
+            <p>Your result shows your score out of 20, your percentage, and the time you took. The leaderboard lists the top 10 students with score, percentage and completion time — if two students have the same score, the faster one ranks higher.</p>
+          </div></div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">
+            <span>Can I check my marked MCQs after finishing?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">
+            <p>Yes. After finishing you can check every MCQ you marked, see the correct answer and read its explanation, along with a subject-wise breakdown. The answers themselves stay locked — checking them does not give a new attempt.</p>
+          </div></div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ================= QUIZ ================= -->
@@ -437,16 +618,29 @@
 /* =====================================================================
    FIREBASE CONFIG — connected to project "mdcat-quiz-50835".
    The leaderboard lives in the Realtime Database under "leaderboard".
-   Realtime Database rules needed (Build → Realtime Database → Rules):
+   Realtime Database rules needed (Build → Realtime Database → Rules).
+   "reviews" is public-read (shown on the page); "questions" is
+   write-only for visitors (read them in the Firebase console):
      {
        "rules": {
          "leaderboard": {
            ".read": true,
            ".indexOn": ["score"],
            "$entry": {
-             ".write": "!data.exists() && newData.child('score').isNumber()
-                        && newData.child('score').val() >= 0
-                        && newData.child('score').val() <= 20"
+             ".write": "!data.exists() && newData.hasChildren(['name','score','total','percent','durationSeconds','timestamp']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 20 && newData.child('total').isNumber() && newData.child('percent').isNumber() && newData.child('percent').val() >= 0 && newData.child('percent').val() <= 100 && newData.child('durationSeconds').isNumber() && newData.child('durationSeconds').val() >= 0 && newData.child('durationSeconds').val() <= 1200 && newData.child('timestamp').isNumber()"
+           }
+         },
+         "reviews": {
+           ".read": true,
+           ".indexOn": ["timestamp"],
+           "$entry": {
+             ".write": "!data.exists() && newData.hasChildren(['name','rating','text','timestamp']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 40 && newData.child('rating').isNumber() && newData.child('rating').val() >= 1 && newData.child('rating').val() <= 5 && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 280 && newData.child('timestamp').isNumber()"
+           }
+         },
+         "questions": {
+           ".read": false,
+           "$entry": {
+             ".write": "!data.exists() && newData.hasChildren(['name','question','timestamp']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('question').isString() && newData.child('question').val().length >= 1 && newData.child('question').val().length <= 300 && newData.child('timestamp').isNumber()"
            }
          }
        }
@@ -711,12 +905,13 @@ if(state){
 
 /* ================= ripple where the click happens ================= */
 document.addEventListener("pointerdown", function(e){
-  var el = e.target.closest ? e.target.closest(".btn, .option") : null;
+  var el = e.target.closest ? e.target.closest(".btn, .option, .star-btn, .faq-q") : null;
   if(!el || el.classList.contains("locked")) return;
   var rect = el.getBoundingClientRect();
   var size = Math.max(rect.width, rect.height) * 2.2;
   var r = document.createElement("span");
-  r.className = "ripple" + (el.classList.contains("ghost") || el.classList.contains("option") ? " dark" : "");
+  r.className = "ripple" + (el.classList.contains("ghost") || el.classList.contains("option") ||
+    el.classList.contains("star-btn") || el.classList.contains("faq-q") ? " dark" : "");
   r.style.width = r.style.height = size + "px";
   r.style.left = (e.clientX - rect.left) + "px";
   r.style.top  = (e.clientY - rect.top) + "px";
@@ -757,6 +952,7 @@ function renderHome(){
     saveScoreToLeaderboard();      /* no-op unless Firebase is configured */
   }
   refreshLeaderboard();
+  refreshReviews();
   showScreen("homeScreen");
 }
 
@@ -1215,6 +1411,189 @@ function saveScoreToLeaderboard(){
   });
 }
 
+/* ================= reviews & visitor questions =================
+   Reviews save to Firebase "reviews" and the latest few show on the
+   page. Visitor questions save to Firebase "questions" and are NOT
+   shown publicly — read them in the Firebase console. Everything
+   written by visitors is rendered with textContent only and length-
+   limited, so no visitor can inject markup into the page. */
+var selectedRating = 0;
+var RATING_WORDS = ["Tap to rate","Poor","Fair","Good","Very good","Excellent!"];
+
+function setFormStatus(id, text, kind){
+  var el = $(id);
+  el.textContent = text;
+  el.className = "form-note" + (kind ? " " + kind : "") + (text ? "" : " hidden");
+}
+function starString(rating){
+  var r = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+  var out = "";
+  for(var i=0;i<5;i++) out += (i < r ? "★" : "☆");
+  return out;
+}
+function paintStars(upTo){
+  var btns = $("starRow").children;
+  for(var i=0;i<btns.length;i++){
+    if(!btns[i].classList.contains("star-btn")) continue;
+    var val = parseInt(btns[i].getAttribute("data-rating"), 10);
+    btns[i].classList.toggle("on", val <= upTo);
+    btns[i].setAttribute("aria-checked", val === selectedRating ? "true" : "false");
+  }
+  $("ratingLabel").textContent = RATING_WORDS[upTo] || RATING_WORDS[0];
+}
+
+function renderReviews(rows){
+  var list = $("reviewsList");
+  var summary = $("reviewsSummary");
+  list.innerHTML = "";
+  if(!rows.length){
+    summary.classList.add("hidden");
+    $("reviewsNote").textContent =
+      "No reviews yet — be the first student to share how the quiz went!";
+    return;
+  }
+  var total = 0;
+  rows.forEach(function(r){
+    total += Math.max(1, Math.min(5, Math.round(Number(r.rating) || 0)));
+  });
+  var avg = total / rows.length;
+  summary.innerHTML = "";
+  var starsEl = document.createElement("span");
+  starsEl.className = "sum-stars";
+  starsEl.textContent = starString(avg);
+  summary.appendChild(starsEl);
+  summary.appendChild(document.createTextNode(
+    "  " + avg.toFixed(1) + " / 5 from the latest " + rows.length +
+    (rows.length === 1 ? " review" : " reviews")));
+  summary.classList.remove("hidden");
+
+  rows.slice(0, 6).forEach(function(row, i){   /* latest few, newest first */
+    var div = document.createElement("div");
+    div.className = "visitor-review";
+    div.style.animationDelay = (i * 0.06) + "s";
+    div.innerHTML = '<div class="vr-head"><span class="vr-name"></span>' +
+                    '<span class="vr-stars"></span><span class="vr-date"></span></div>' +
+                    '<p class="vr-text"></p>';
+    div.children[0].children[0].textContent =
+      String(row.name || "Student").slice(0, 40);
+    div.children[0].children[1].textContent = starString(row.rating);
+    var ts = Number(row.timestamp);
+    div.children[0].children[2].textContent =
+      (isFinite(ts) && ts > 0) ? new Date(ts).toLocaleDateString() : "";
+    div.children[1].textContent = String(row.text || "").slice(0, 280);
+    list.appendChild(div);
+  });
+  $("reviewsNote").textContent = rows.length > 6
+    ? "Showing the 6 latest reviews."
+    : "";
+}
+function refreshReviews(){
+  if(!firebaseConfigured()){
+    renderReviews([]);
+    $("reviewsNote").textContent =
+      "Reviews are not connected yet. The quiz still works fully in this browser.";
+    return;
+  }
+  initFirebase().then(function(db){
+    return db.ref("reviews").orderByChild("timestamp").limitToLast(50).once("value");
+  }).then(function(snap){
+    var rows = [];
+    snap.forEach(function(child){
+      var v = child.val();
+      if(v && typeof v === "object") rows.push(v);
+    });
+    rows.sort(function(a, b){ return (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0); });
+    renderReviews(rows);
+  }).catch(function(){
+    $("reviewsNote").textContent =
+      "Could not load reviews right now. Check the Realtime Database rules in Firebase, then reload.";
+  });
+}
+function submitReview(){
+  var name = $("reviewName").value.trim().slice(0, 40);
+  var text = $("reviewText").value.trim().slice(0, 280);
+  if(!name){
+    setFormStatus("reviewStatus", "Please write your name first.", "err");
+    $("reviewName").focus();
+    return;
+  }
+  if(!selectedRating){
+    setFormStatus("reviewStatus", "Please tap the stars to give a rating.", "err");
+    return;
+  }
+  if(!text){
+    setFormStatus("reviewStatus", "Please write a short review first.", "err");
+    $("reviewText").focus();
+    return;
+  }
+  if(!firebaseConfigured()){
+    setFormStatus("reviewStatus", "Reviews are not connected yet, so your review could not be saved.", "err");
+    return;
+  }
+  var btn = $("submitReviewBtn");
+  btn.disabled = true;
+  btn.textContent = "Posting your review…";
+  initFirebase().then(function(db){
+    return db.ref("reviews").push({
+      name: name,
+      rating: selectedRating,
+      text: text,
+      timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
+  }).then(function(){
+    btn.disabled = false;
+    btn.textContent = "Post my review ⭐";
+    $("reviewText").value = "";
+    $("reviewCharCount").textContent = "0 / 280";
+    selectedRating = 0;
+    paintStars(0);
+    setFormStatus("reviewStatus",
+      "Thank you, " + name + "! Your review has been posted above. ⭐", "ok");
+    refreshReviews();
+  }).catch(function(){
+    btn.disabled = false;
+    btn.textContent = "Post my review ⭐";
+    setFormStatus("reviewStatus",
+      "Sorry, your review could not be saved. Please check your connection and try again.", "err");
+  });
+}
+function submitQuestion(){
+  var name = $("questionName").value.trim().slice(0, 40) || "Anonymous";
+  var question = $("questionText").value.trim().slice(0, 300);
+  if(!question){
+    setFormStatus("questionStatus", "Please write your question first.", "err");
+    $("questionText").focus();
+    return;
+  }
+  if(!firebaseConfigured()){
+    setFormStatus("questionStatus", "Questions are not connected yet, so your question could not be sent.", "err");
+    return;
+  }
+  var btn = $("submitQuestionBtn");
+  btn.disabled = true;
+  btn.textContent = "Sending your question…";
+  initFirebase().then(function(db){
+    return db.ref("questions").push({
+      name: name,
+      question: question,
+      timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
+  }).then(function(){
+    btn.disabled = false;
+    btn.textContent = "Send my question →";
+    $("questionText").value = "";
+    $("questionCharCount").textContent = "0 / 300";
+    setFormStatus("questionStatus",
+      "Thank you" + (name !== "Anonymous" ? ", " + name : "") +
+      "! Your question has been sent. We read every question visitors send. ✅", "ok");
+  }).catch(function(){
+    btn.disabled = false;
+    btn.textContent = "Send my question →";
+    setFormStatus("questionStatus",
+      "Sorry, your question could not be sent. Please check your connection and try again.", "err");
+  });
+}
+
 /* ================= wiring ================= */
 $("startBtn").addEventListener("click", function(){
   if(state) return;               /* one attempt only — no restart anywhere */
@@ -1248,6 +1627,46 @@ document.addEventListener("visibilitychange", function(){
     state.questionStartedAt = Date.now();
   }
 });
+
+/* reviews: star rating picker */
+(function(){
+  var btns = $("starRow").querySelectorAll(".star-btn");
+  btns.forEach(function(btn){
+    var val = parseInt(btn.getAttribute("data-rating"), 10);
+    btn.addEventListener("click", function(){
+      selectedRating = val;
+      paintStars(val);
+    });
+    btn.addEventListener("pointerenter", function(){ paintStars(val); });
+    btn.addEventListener("pointerleave", function(){ paintStars(selectedRating); });
+  });
+})();
+$("submitReviewBtn").addEventListener("click", submitReview);
+$("reviewText").addEventListener("input", function(){
+  $("reviewCharCount").textContent = this.value.length + " / 280";
+});
+/* visitor questions: send form first, FAQ accordion below it */
+$("submitQuestionBtn").addEventListener("click", submitQuestion);
+$("questionText").addEventListener("input", function(){
+  $("questionCharCount").textContent = this.value.length + " / 300";
+});
+(function(){
+  var items = $("faqList").querySelectorAll(".faq-item");
+  items.forEach(function(item){
+    var btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", function(){
+      var willOpen = !item.classList.contains("open");
+      items.forEach(function(other){
+        other.classList.remove("open");
+        other.querySelector(".faq-q").setAttribute("aria-expanded", "false");
+      });
+      if(willOpen){
+        item.classList.add("open");
+        btn.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+})();
 
 /* ================= boot: always land on home first ================= */
 renderHome();
