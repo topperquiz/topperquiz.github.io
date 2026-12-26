@@ -26,7 +26,8 @@
     --shadow-sm:0 4px 14px rgba(13,59,94,.08);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;overflow-x:clip}
+  body{overflow-x:clip}
   body{
     margin:0;background:var(--bg);color:var(--ink);
     font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -66,22 +67,38 @@
   .load-text{color:var(--muted);font-weight:600;letter-spacing:.04em;font-size:.92rem}
 
   /* ---------- header ---------- */
-  /* One big rectangular background panel behind the whole top block:
-     the MDCAT • BOARD badge, the title and the intro text sit inside it */
+  /* Full-bleed video panel: wider than the old rectangle, stretched
+     horizontally wall to wall (edge to edge of the screen, no side
+     margins, no rounded corners or borders on the sides). The flying-MCQs
+     video fills the whole panel as its background (autoplay, muted,
+     loop), a light white overlay keeps the text readable, and the badge,
+     title, intro and 4 small rectangles sit on top, centred in a readable
+     column. The gradient is the fallback if the video cannot load. */
   .top-panel{
-    border:2px solid var(--navy);border-radius:12px;
+    position:relative;overflow:hidden;isolation:isolate;
+    width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);
+    border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);
+    border-left:0;border-right:0;border-radius:0;
     background:linear-gradient(180deg,#eef4f9,#fbfdfe);
     box-shadow:var(--shadow);padding:38px 32px 40px;
     animation:riseIn .6s ease both;
   }
-  header.top{text-align:center;padding:4px 6px 6px;animation:riseIn .6s ease both}
+  .panel-video{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;z-index:0;pointer-events:none;
+  }
+  .panel-overlay{
+    position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.80),rgba(255,255,255,.60) 55%,rgba(255,255,255,.80));
+  }
+  header.top{position:relative;z-index:2;text-align:center;max-width:920px;margin:0 auto;padding:4px 6px 6px;animation:riseIn .6s ease both}
   .badge{
     display:inline-block;background:var(--navy);color:#fff;font-weight:700;
     font-size:.78rem;letter-spacing:.14em;padding:7px 14px;border-radius:6px;
   }
   h1{margin:22px 0 14px;font-size:clamp(1.7rem,5.4vw,2.5rem);line-height:1.12;color:var(--navy)}
   h1 .accent{color:var(--teal)}
-  .sub{margin:0 auto;color:var(--muted);max-width:540px;line-height:1.75}
+  .sub{margin:0 auto;color:#3d4f61;font-weight:600;max-width:540px;line-height:1.75}
   /* the 4 small feature rectangles, inside the big top panel */
   .feature-row{
     display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
@@ -98,7 +115,7 @@
   }
   /* compact header while attempting / viewing result, so the MCQ sits higher:
      the panel shrinks to just the title */
-  body.compact .top-panel{padding:18px 22px}
+  body.compact .top-panel{padding:18px 32px}
   body.compact header.top{padding-top:0}
   body.compact h1{font-size:1.45rem;margin:10px 0 0}
   body.compact .sub,body.compact .feature-row{display:none}
@@ -520,9 +537,13 @@
 </div>
 
 <main class="wrap">
-  <!-- ===== TOP PANEL: one big rectangular background behind the badge,
-       title and intro text ===== -->
+  <!-- ===== TOP PANEL: one big rectangle; the flying-MCQs video plays
+       inside it as the background, badge/title/intro on top ===== -->
   <div class="top-panel">
+    <video class="panel-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">
+      <source src="panel-bg-nextgen-extended.mp4" type="video/mp4" />
+    </video>
+    <div class="panel-overlay" aria-hidden="true"></div>
     <header class="top">
       <span class="badge">MDCAT &nbsp;•&nbsp; BOARD</span>
       <h1>MDCAT &amp; Board <span class="accent">Quiz</span></h1>
