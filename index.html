@@ -74,16 +74,10 @@
   h1{margin:14px 0 6px;font-size:clamp(1.7rem,5.4vw,2.5rem);line-height:1.12;color:var(--navy)}
   h1 .accent{color:var(--teal)}
   .sub{margin:0 auto;color:var(--muted);max-width:520px;line-height:1.55}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
   /* compact header while attempting / viewing result, so the MCQ sits higher */
   body.compact header.top{padding-top:4px}
   body.compact h1{font-size:1.45rem;margin:10px 0 0}
-  body.compact .sub,body.compact .chips{display:none}
-  .chip{
-    border:2px solid var(--line);background:#f7fafc;border-radius:6px;
-    padding:7px 12px;font-size:.85rem;font-weight:600;color:var(--navy);
-  }
-  .chip.hot{border-color:var(--amber);background:var(--amber-soft)}
+  body.compact .sub{display:none}
 
   /* ---------- screens & boxes ---------- */
   .screen{display:none}
@@ -99,15 +93,25 @@
   .box h2{margin:0 0 8px;font-size:1.22rem;color:var(--navy)}
   .box p{margin:0;color:var(--muted);line-height:1.55}
 
-  .info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
-  @media(min-width:620px){.info-grid{grid-template-columns:repeat(4,1fr)}}
-  .info{
-    border:2px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center;background:#fff;
-    animation:riseIn .55s ease both;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+  /* the 4 highlighted feature rectangles at the top of the home page:
+     one row of four on wider screens, a tidy 2 × 2 grid on phones */
+  .feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
+  @media(min-width:620px){.feature-grid{grid-template-columns:repeat(4,1fr)}}
+  .feature{
+    --feature-accent:var(--teal);--feature-soft:var(--teal-soft);
+    border:2px solid var(--feature-accent);border-radius:10px;background:var(--feature-soft);
+    padding:18px 12px;min-height:104px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;
+    font-weight:800;font-size:1rem;line-height:1.35;color:var(--navy);
+    animation:riseIn .55s ease both;transition:transform .25s ease,box-shadow .25s ease;
   }
-  .info:hover{transform:translateY(-3px);border-color:var(--teal);box-shadow:var(--shadow-sm)}
-  .info b{display:block;font-size:1.45rem;color:var(--teal-dark)}
-  .info span{font-size:.82rem;color:var(--muted);font-weight:600}
+  .feature:hover{transform:translateY(-3px);box-shadow:var(--shadow-sm)}
+  .feature .feature-mark{
+    flex:0 0 auto;width:30px;height:7px;border-radius:4px;background:var(--feature-accent);
+  }
+  .feature:nth-child(2){--feature-accent:var(--amber);--feature-soft:var(--amber-soft)}
+  .feature:nth-child(3){--feature-accent:var(--navy);--feature-soft:#e8f0f7}
+  .feature:nth-child(4){--feature-accent:var(--green);--feature-soft:var(--green-soft)}
 
   label.field{display:block;margin-top:16px;font-weight:700;color:var(--navy);font-size:.92rem}
   input[type="text"]{
@@ -472,21 +476,15 @@
     <span class="badge">MDCAT &nbsp;•&nbsp; BOARD</span>
     <h1>MDCAT &amp; Board <span class="accent">Quiz</span></h1>
     <p class="sub">20 shuffled MCQs from Biology, Chemistry, Physics, English and Logical Reasoning. Single attempt — make it count.</p>
-    <div class="chips">
-      <span class="chip hot">No login required</span>
-      <span class="chip">Single attempt</span>
-      <span class="chip">60 seconds per MCQ</span>
-      <span class="chip">Questions &amp; options shuffled</span>
-    </div>
   </header>
 
   <!-- ================= HOME ================= -->
   <section id="homeScreen" class="screen active">
-    <div class="info-grid">
-      <div class="info" style="animation-delay:.05s"><b>20</b><span>MCQs</span></div>
-      <div class="info" style="animation-delay:.12s"><b>5</b><span>Subjects</span></div>
-      <div class="info" style="animation-delay:.19s"><b>60s</b><span>Per question</span></div>
-      <div class="info" style="animation-delay:.26s"><b>1</b><span>Single attempt</span></div>
+    <div class="feature-grid">
+      <div class="feature" style="animation-delay:.05s"><span class="feature-mark" aria-hidden="true"></span>No login required</div>
+      <div class="feature" style="animation-delay:.12s"><span class="feature-mark" aria-hidden="true"></span>Single attempt</div>
+      <div class="feature" style="animation-delay:.19s"><span class="feature-mark" aria-hidden="true"></span>60 seconds per MCQ</div>
+      <div class="feature" style="animation-delay:.26s"><span class="feature-mark" aria-hidden="true"></span>Questions &amp; options shuffled</div>
     </div>
 
     <!-- fresh start -->
